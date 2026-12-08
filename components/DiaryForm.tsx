@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { requestCorrection, type ErrorType } from "@/lib/api-client";
 import { MAX_INPUT_LENGTH } from "@/lib/constants";
 import { formatKoreanDate, toDateKey } from "@/lib/date";
+import { clearDraft, readDraft, writeDraft } from "@/lib/draft";
 import { isSubmittable, toSingleLine } from "@/lib/input";
 import { detectInputLang, firstLetterLang } from "@/lib/input-lang";
 import { setNavLocked } from "@/lib/nav-lock";
@@ -44,8 +45,10 @@ type Props = {
 };
 
 export function DiaryForm({ today, onComplete }: Props) {
-  const [text, setText] = useState("");
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  // 이 컴포넌트는 브라우저에서만 그려지므로 처음부터 저장 값을 읽는다.
+  const [draft] = useState(readDraft);
+  const [text, setText] = useState(draft.text);
+  const [selectedId, setSelectedId] = useState<number | null>(draft.selectedId);
   const [loading, setLoading] = useState(false);
   const [failure, setFailure] = useState<{ type: ErrorType; date: string } | null>(null);
   const submitting = useRef(false);
@@ -57,6 +60,8 @@ export function DiaryForm({ today, onComplete }: Props) {
   const errorType =
     failure && (failure.type !== "rate_limited" || failure.date === today) ? failure.type : null;
   const submittable = question !== undefined && isSubmittable(text);
+
+  useEffect(() => writeDraft({ text, selectedId }), [text, selectedId]);
 
   useEffect(() => {
     if (!loading) return;
@@ -86,6 +91,7 @@ export function DiaryForm({ today, onComplete }: Props) {
       track("correction_failed", { error_type: result.errorType });
       return;
     }
+    clearDraft();
     onComplete({
       ...result.correction,
       date: toDateKey(new Date()),

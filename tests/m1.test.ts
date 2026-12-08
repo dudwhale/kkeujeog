@@ -154,3 +154,24 @@ describe("입력 언어와 달력", () => {
     expect(monthCells("2028-02").filter(Boolean)).toHaveLength(29);
   });
 });
+
+describe("쓰던 입력 유지", () => {
+  it("저장하고 되읽으며, 성공 후에는 지운다", async () => {
+    const { clearDraft, DRAFT_KEY, readDraft, writeDraft } = await import("@/lib/draft");
+    const session = new Map<string, string>();
+    vi.stubGlobal("window", {
+      sessionStorage: {
+        getItem: (key: string) => session.get(key) ?? null,
+        setItem: (key: string, value: string) => void session.set(key, value),
+        removeItem: (key: string) => void session.delete(key),
+      },
+    });
+
+    writeDraft({ text: "쓰던 문장", selectedId: 3 });
+    expect(readDraft()).toEqual({ text: "쓰던 문장", selectedId: 3 });
+    clearDraft();
+    expect(session.has(DRAFT_KEY)).toBe(false);
+    session.set(DRAFT_KEY, "{oops");
+    expect(readDraft()).toEqual({ text: "", selectedId: null });
+  });
+});
