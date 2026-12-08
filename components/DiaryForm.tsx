@@ -119,13 +119,15 @@ export function DiaryForm({ today, onComplete }: Props) {
 
   return (
     <>
+      <h1 className="page-title">일기 쓰기</h1>
+
       <MoodPicker value={mood} onChange={setMood} />
 
-      <h1 className="text-2xl leading-snug font-bold">
+      <h2 className="text-lg leading-snug font-semibold">
         영어로 생각 안 해도 돼요.
         <br />
         한국어로 써도 영어 일기가 됩니다
-      </h1>
+      </h2>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <p className="label mb-0">{formatKoreanDate(today)}의 질문</p>

@@ -18,7 +18,7 @@ type ResultProps = {
 export function ResultStep({ entry, onRate, onNext }: ResultProps) {
   return (
     <>
-      <h1 className="text-xl font-bold">{formatKoreanDate(entry.date)}의 일기</h1>
+      <h1 className="page-title">{formatKoreanDate(entry.date)}의 일기</h1>
       <CorrectionSummary entry={entry} />
       <RatingButtons value={entry.rating} onChange={onRate} />
       <button type="button" className="btn-primary" onClick={onNext}>
@@ -31,7 +31,7 @@ export function ResultStep({ entry, onRate, onNext }: ResultProps) {
 export function DoneStep({ date }: { date: string }) {
   return (
     <>
-      <h1 className="text-xl font-bold">오늘 끄적 완료</h1>
+      <h1 className="page-title">오늘 끄적 완료</h1>
       <TomorrowCard today={date} location="done" />
       <Link href={`/?date=${date}`} className="btn-primary">
         캘린더에서 보기
@@ -44,7 +44,7 @@ export function DoneStep({ date }: { date: string }) {
 export function AlreadyWritten({ entry }: { entry: DiaryEntry }) {
   return (
     <>
-      <h1 className="text-xl font-bold">오늘은 이미 끄적였어요</h1>
+      <h1 className="page-title">오늘은 이미 끄적였어요</h1>
       {entry.mood && (
         <p className="flex items-center gap-2">
           <MoodIcon mood={entry.mood} className="size-8" />

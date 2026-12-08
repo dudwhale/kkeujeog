@@ -47,7 +47,7 @@ export function ExpressionPicker({ entry, onDone }: Props) {
     <section className="flex flex-col gap-3">
       {inStep ? (
         <>
-          <h1 className="text-xl font-bold">핵심 표현 챙기기</h1>
+          <h1 className="page-title">핵심 표현 챙기기</h1>
           <p className="hint">북마크를 누르면 표현 노트에 담겨요.</p>
         </>
       ) : (

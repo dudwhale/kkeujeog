@@ -175,6 +175,11 @@
     @apply rounded-box bg-surface p-4;
   }
 
+  /* 일기 쓰기, 표현 노트, 단계 화면의 제목 */
+  .page-title {
+    @apply text-xl font-bold;
+  }
+
   .label {
     @apply mb-2 text-sm font-semibold text-fg-muted;
   }

@@ -122,7 +122,7 @@ export function SavedList() {
   return (
     <div className="page">
       <header>
-        <h1 className="text-xl font-bold">표현 노트</h1>
+        <h1 className="page-title">표현 노트</h1>
         <p className="hint">이 기기에만 저장돼요</p>
       </header>
 
