@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import questions from "@/data/questions.json";
+import { NOTHING_TO_FIX, normalizeCorrection } from "@/lib/correction";
+import { addDays, formatKoreanDate, toDateKey, toKstDateKey } from "@/lib/date";
+import { splitByHighlights } from "@/lib/highlight";
+import { isSubmittable, toSingleLine } from "@/lib/input";
+import { getQuestion } from "@/lib/questions";
+import { addExpressions, removeExpression, sortByNewest } from "@/lib/saved";
+import { parseDiary, parseSaved } from "@/lib/storage";
+import type { DiaryEntry } from "@/lib/types";
+
+const raw = {
+  corrected: "Talking with my friend cheered me up.",
+  highlights: ["cheered me up", "없는 말"],
+  reasons: ["하나", "둘", "셋", "넷"],
+  expressions: [{ expression: "cheer someone up", meaning: "기분을 좋게 하다" }],
+};
+
+const entry: DiaryEntry = {
+  date: "2026-12-07",
+  question: questions[0].en,
+  original: "친구 덕분에 기분이 좋아졌어",
+  corrected: raw.corrected,
+  highlights: ["cheered me up"],
+  reasons: ["하나"],
+  expressions: [
+    { expression: "cheer someone up", meaning: "기분을 좋게 하다" },
+    { expression: "talk with", meaning: "~와 이야기하다" },
+  ],
+};
+
+describe("날짜와 질문", () => {
+  it("월, 연도 경계를 넘긴다", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(toDateKey(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
+    expect(formatKoreanDate("2026-12-07")).toContain("12월 7일");
+  });
+
+  it("한국 시간 자정에 날짜가 바뀐다", () => {
+    expect(toKstDateKey(new Date("2026-12-07T14:59:59Z"))).toBe("2026-12-07");
+    expect(toKstDateKey(new Date("2026-12-07T15:00:00Z"))).toBe("2026-12-08");
+  });
+
+  it("같은 날은 같은 질문, 목록이 끝나면 반복한다", () => {
+    expect(getQuestion("2026-12-07")).toBe(getQuestion("2026-12-07"));
+    expect(getQuestion(addDays("2026-12-07", questions.length))).toBe(getQuestion("2026-12-07"));
+    expect(getQuestion(addDays("2026-12-07", 1))).not.toBe(getQuestion("2026-12-07"));
+  });
+});
+
+describe("입력", () => {
+  it("공백만 있거나 200자를 넘으면 제출할 수 없다", () => {
+    expect(isSubmittable("   ")).toBe(false);
+    expect(isSubmittable("가".repeat(200))).toBe(true);
+    expect(isSubmittable("가".repeat(201))).toBe(false);
+    expect(toSingleLine("a\r\n\nb")).toBe("a b");
+  });
+});
+
+describe("첨삭 응답 정리", () => {
+  it("이유는 3개까지, 문장에 없는 강조는 버린다", () => {
+    const result = normalizeCorrection(raw, "친구");
+    expect(result?.reasons).toEqual(["하나", "둘", "셋"]);
+    expect(result?.highlights).toEqual(["cheered me up"]);
+  });
+
+  it("고친 곳이 없으면 강조 없이 안내한다", () => {
+    const result = normalizeCorrection(raw, raw.corrected);
+    expect(result?.highlights).toEqual([]);
+    expect(result?.reasons).toEqual([NOTHING_TO_FIX]);
+  });
+
+  it("표현이나 이유가 없으면 실패로 처리한다", () => {
+    expect(normalizeCorrection({ ...raw, expressions: [] }, "친구")).toBeNull();
+    expect(normalizeCorrection({ ...raw, reasons: [] }, "친구")).toBeNull();
+    expect(normalizeCorrection(null, "친구")).toBeNull();
+  });
+});
+
+describe("형광펜", () => {
+  const marked = (text: string, highlights: string[]) =>
+    splitByHighlights(text, highlights)
+      .filter((segment) => segment.marked)
+      .map((segment) => segment.text);
+
+  it("단어 중간은 건너뛴다", () => {
+    expect(splitByHighlights("It is a cat", ["a"])).toEqual([
+      { text: "It is ", marked: false },
+      { text: "a", marked: true },
+      { text: " cat", marked: false },
+    ]);
+  });
+
+  it("겹치는 구간이 있어도 원문이 유지된다", () => {
+    const text = "She cheered me up today.";
+    const segments = splitByHighlights(text, ["cheered me", "me up"]);
+    expect(segments.map((segment) => segment.text).join("")).toBe(text);
+    expect(marked(text, ["cheered me", "me up"])).toEqual(["cheered me", " up"]);
+  });
+});
+
+describe("저장", () => {
+  it("선택한 표현만, 예문과 함께, 중복 없이 저장한다", () => {
+    const selected = new Set(["cheer someone up"]);
+    const once = addExpressions([], entry, selected);
+    expect(once).toHaveLength(1);
+    expect(once[0]).toMatchObject({ date: entry.date, example: entry.corrected });
+    expect(addExpressions(once, entry, selected)).toHaveLength(1);
+    expect(removeExpression(once, once[0].id)).toEqual([]);
+  });
+
+  it("최신 날짜가 위로 온다", () => {
+    const older = addExpressions([], entry, new Set(["talk with"]));
+    const newer = addExpressions([], { ...entry, date: "2026-12-08" }, new Set(["talk with"]));
+    expect(sortByNewest([...older, ...newer])[0].date).toBe("2026-12-08");
+  });
+
+  it("깨진 저장 값은 무시한다", () => {
+    expect(parseDiary("{")).toBeNull();
+    expect(parseDiary("{}")).toBeNull();
+    expect(parseSaved('{"a":1}')).toEqual([]);
+    expect(parseSaved('[null,{"id":"x"}]')).toEqual([]);
+  });
+});

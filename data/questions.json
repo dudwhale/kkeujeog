@@ -1,0 +1,317 @@
+[
+  {
+    "id": 1,
+    "type": "feeling",
+    "en": "What made you smile today?",
+    "ko": "오늘 무엇이 당신을 웃게 했나요?",
+    "example": "친구가 보낸 강아지 영상 보고 웃었어"
+  },
+  {
+    "id": 2,
+    "type": "fact",
+    "en": "What did you eat today, and how was it?",
+    "ko": "오늘 무엇을 먹었고, 어땠나요?",
+    "example": "점심에 김치찌개 먹었는데 좀 짰어"
+  },
+  {
+    "id": 3,
+    "type": "feeling",
+    "en": "How are you feeling right now?",
+    "ko": "지금 기분이 어때요?",
+    "example": "I feel tired but a little relieved."
+  },
+  {
+    "id": 4,
+    "type": "fact",
+    "en": "What did you spend the most time on today?",
+    "ko": "오늘 가장 오래 한 일은 뭐예요?",
+    "example": "자소서 쓰느라 세 시간 동안 앉아 있었어"
+  },
+  {
+    "id": 5,
+    "type": "fact",
+    "en": "Where did you go today?",
+    "ko": "오늘 어디에 갔나요?",
+    "example": "I went to a cafe near my house."
+  },
+  {
+    "id": 6,
+    "type": "fact",
+    "en": "Who did you talk to today?",
+    "ko": "오늘 누구와 이야기했나요?",
+    "example": "엄마랑 통화했는데 저녁 먹었냐고 물어봤어"
+  },
+  {
+    "id": 7,
+    "type": "fact",
+    "en": "What did you do first after waking up?",
+    "ko": "오늘 일어나서 가장 먼저 한 일은 뭐예요?",
+    "example": "I checked my phone in bed for 20 minutes."
+  },
+  {
+    "id": 8,
+    "type": "fact",
+    "en": "What did you buy recently?",
+    "ko": "최근에 산 물건은 뭐예요?",
+    "example": "새 이어폰을 샀는데 소리가 정말 좋아"
+  },
+  {
+    "id": 9,
+    "type": "fact",
+    "en": "What did you watch or listen to today?",
+    "ko": "오늘 보거나 들은 건 뭐예요?",
+    "example": "버스에서 팟캐스트를 들었어"
+  },
+  {
+    "id": 10,
+    "type": "fact",
+    "en": "What was the weather like today?",
+    "ko": "오늘 날씨는 어땠나요?",
+    "example": "It was really cold and windy."
+  },
+  {
+    "id": 11,
+    "type": "fact",
+    "en": "What is something new you learned today?",
+    "ko": "오늘 새로 알게 된 것은 뭐예요?",
+    "example": "엑셀 단축키를 하나 배웠어"
+  },
+  {
+    "id": 12,
+    "type": "fact",
+    "en": "What did you do to take a break today?",
+    "ko": "오늘 쉬려고 무엇을 했나요?",
+    "example": "동네를 20분 정도 산책했어"
+  },
+  {
+    "id": 13,
+    "type": "fact",
+    "en": "What time did you go to bed last night?",
+    "ko": "어젯밤에 몇 시에 잤어요?",
+    "example": "유튜브 보다가 새벽 2시에 잤어"
+  },
+  {
+    "id": 14,
+    "type": "fact",
+    "en": "What did you drink today?",
+    "ko": "오늘 무엇을 마셨나요?",
+    "example": "I had two iced Americanos."
+  },
+  {
+    "id": 15,
+    "type": "fact",
+    "en": "What did you do this evening?",
+    "ko": "오늘 저녁에는 뭐 했어요?",
+    "example": "라면 끓여 먹고 드라마 한 편 봤어"
+  },
+  {
+    "id": 16,
+    "type": "fact",
+    "en": "What was on your to-do list today?",
+    "ko": "오늘 할 일 목록에는 뭐가 있었나요?",
+    "example": "면접 준비, 빨래, 운동"
+  },
+  {
+    "id": 17,
+    "type": "fact",
+    "en": "How did you get around today?",
+    "ko": "오늘은 어떻게 이동했어요?",
+    "example": "I took the bus to my study group."
+  },
+  {
+    "id": 18,
+    "type": "feeling",
+    "en": "What was the hardest part of your day?",
+    "ko": "오늘 가장 힘들었던 순간은 언제였나요?",
+    "example": "면접 연습 영상 다시 보는 게 제일 힘들었어"
+  },
+  {
+    "id": 19,
+    "type": "feeling",
+    "en": "What is one small thing you did well today?",
+    "ko": "오늘 작게라도 잘한 일 하나는 뭐예요?",
+    "example": "I woke up on time without snoozing."
+  },
+  {
+    "id": 20,
+    "type": "feeling",
+    "en": "What are you thankful for today?",
+    "ko": "오늘 고마웠던 것은 뭐예요?",
+    "example": "친구가 커피를 사줘서 고마웠어"
+  },
+  {
+    "id": 21,
+    "type": "feeling",
+    "en": "What made you tired today?",
+    "ko": "오늘 나를 지치게 한 건 뭐였나요?",
+    "example": "지원서 양식이 너무 길어서 지쳤어"
+  },
+  {
+    "id": 22,
+    "type": "feeling",
+    "en": "When did you feel most relaxed today?",
+    "ko": "오늘 가장 편안했던 순간은 언제였나요?",
+    "example": "샤워하고 침대에 누웠을 때"
+  },
+  {
+    "id": 23,
+    "type": "feeling",
+    "en": "What are you looking forward to these days?",
+    "ko": "요즘 기다려지는 일이 있나요?",
+    "example": "I'm looking forward to my trip next month."
+  },
+  {
+    "id": 24,
+    "type": "feeling",
+    "en": "What would you like to say to yourself tonight?",
+    "ko": "오늘 밤 나에게 해주고 싶은 말은 뭐예요?",
+    "example": "오늘도 버틴 거 잘했어"
+  },
+  {
+    "id": 25,
+    "type": "feeling",
+    "en": "What surprised you today?",
+    "ko": "오늘 놀랐던 일이 있나요?",
+    "example": "서류 합격 문자가 와서 깜짝 놀랐어"
+  },
+  {
+    "id": 26,
+    "type": "feeling",
+    "en": "What made you a little proud recently?",
+    "ko": "최근에 조금 뿌듯했던 일은 뭐예요?",
+    "example": "I finished my portfolio draft."
+  },
+  {
+    "id": 27,
+    "type": "feeling",
+    "en": "What is on your mind these days?",
+    "ko": "요즘 머릿속에 자주 떠오르는 생각은 뭐예요?",
+    "example": "어느 회사에 먼저 지원할지 계속 고민돼"
+  },
+  {
+    "id": 28,
+    "type": "feeling",
+    "en": "What did you want to do today but couldn't?",
+    "ko": "오늘 하고 싶었는데 못 한 일이 있나요?",
+    "example": "운동 가려고 했는데 비가 와서 못 갔어"
+  },
+  {
+    "id": 29,
+    "type": "feeling",
+    "en": "Who do you want to see these days?",
+    "ko": "요즘 보고 싶은 사람은 누구예요?",
+    "example": "I miss my high school friends."
+  },
+  {
+    "id": 30,
+    "type": "feeling",
+    "en": "What made today different from yesterday?",
+    "ko": "오늘이 어제와 달랐던 점은 뭐예요?",
+    "example": "오늘은 처음으로 도서관에서 공부했어"
+  },
+  {
+    "id": 31,
+    "type": "pick",
+    "en": "Coffee or tea today?",
+    "ko": "오늘은 커피였나요, 차였나요?",
+    "example": "커피. 너무 졸려서 두 잔 마셨어"
+  },
+  {
+    "id": 32,
+    "type": "pick",
+    "en": "Did you stay home or go out today?",
+    "ko": "오늘은 집에 있었나요, 밖에 나갔나요?",
+    "example": "I stayed home all day."
+  },
+  {
+    "id": 33,
+    "type": "pick",
+    "en": "Are you a morning person or a night person?",
+    "ko": "나는 아침형인가요, 저녁형인가요?",
+    "example": "완전 저녁형이야. 밤에 집중이 잘 돼"
+  },
+  {
+    "id": 34,
+    "type": "pick",
+    "en": "What do you want to eat for dinner tomorrow?",
+    "ko": "내일 저녁 메뉴를 고른다면 뭐예요?",
+    "example": "떡볶이 먹고 싶어"
+  },
+  {
+    "id": 35,
+    "type": "pick",
+    "en": "If you had a free day tomorrow, what would you do?",
+    "ko": "내일 하루가 통째로 비면 뭘 할 거예요?",
+    "example": "I would sleep in and go to the movies."
+  },
+  {
+    "id": 36,
+    "type": "pick",
+    "en": "Where do you want to go right now, and why?",
+    "ko": "지금 가고 싶은 곳은 어디고, 왜 그런가요?",
+    "example": "바다. 그냥 멍하니 파도 보고 싶어"
+  },
+  {
+    "id": 37,
+    "type": "pick",
+    "en": "Summer or winter? Why?",
+    "ko": "여름과 겨울 중 뭐가 좋아요? 이유는요?",
+    "example": "겨울. 따뜻한 음식이 더 맛있어서"
+  },
+  {
+    "id": 38,
+    "type": "pick",
+    "en": "Texting or calling?",
+    "ko": "문자가 편해요, 전화가 편해요?",
+    "example": "Texting. Calls make me nervous."
+  },
+  {
+    "id": 39,
+    "type": "pick",
+    "en": "What song would you play right now?",
+    "ko": "지금 노래 한 곡을 튼다면 뭘 틀 거예요?",
+    "example": "요즘 자주 듣는 아이유 노래"
+  },
+  {
+    "id": 40,
+    "type": "pick",
+    "en": "Rest or study this weekend?",
+    "ko": "이번 주말에는 쉴 건가요, 공부할 건가요?",
+    "example": "토요일은 공부하고 일요일은 쉴 거야"
+  },
+  {
+    "id": 41,
+    "type": "pick",
+    "en": "If you could learn any skill quickly, what would it be?",
+    "ko": "어떤 기술이든 빨리 배울 수 있다면 뭘 배우고 싶어요?",
+    "example": "I want to learn to swim."
+  },
+  {
+    "id": 42,
+    "type": "pick",
+    "en": "Cafe or library for studying?",
+    "ko": "공부는 카페에서 해요, 도서관에서 해요?",
+    "example": "카페. 조금 시끄러워야 집중이 돼"
+  },
+  {
+    "id": 43,
+    "type": "pick",
+    "en": "What is one thing you want to try this month?",
+    "ko": "이번 달에 해보고 싶은 것 하나는 뭐예요?",
+    "example": "아침 7시에 일어나 보기"
+  },
+  {
+    "id": 44,
+    "type": "pick",
+    "en": "Which emoji describes your day?",
+    "ko": "오늘 하루를 이모지 하나로 고른다면?",
+    "example": "😵 정신없는 하루였어"
+  },
+  {
+    "id": 45,
+    "type": "pick",
+    "en": "If today were a movie, what would the title be?",
+    "ko": "오늘이 영화라면 제목은 뭘까요?",
+    "example": "The Day I Finally Cleaned My Room"
+  }
+]

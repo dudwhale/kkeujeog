@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/* ============================================================
+   디자인 토큰
+   최종 비주얼은 이 블록의 값과 아래 컴포넌트 클래스만 바꿔 적용한다.
+   M1: 흑백 + 강조색 1개, 시스템 폰트
+   ============================================================ */
+:root {
+  color-scheme: light;
+
+  --token-color-bg: #ffffff;
+  --token-color-surface: #f5f5f5;
+  --token-color-text: #111111;
+  --token-color-muted: #5c5c5c;
+  --token-color-line: #d9d9d9;
+  --token-color-accent: #ffe45c; /* 강조색: 형광펜 */
+
+  --token-font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI",
+    "Malgun Gothic", Roboto, sans-serif;
+
+  --token-space: 0.25rem; /* 간격의 기본 단위 */
+  --token-radius: 0.5rem;
+  --token-page-width: 430px;
+}
+
+/* Tailwind 테마는 토큰만 참조한다. 기본 색상표는 제거한다. */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--token-color-bg);
+  --color-surface: var(--token-color-surface);
+  --color-text: var(--token-color-text);
+  --color-muted: var(--token-color-muted);
+  --color-line: var(--token-color-line);
+  --color-accent: var(--token-color-accent);
+
+  --font-sans: var(--token-font-sans);
+  --spacing: var(--token-space);
+  --radius-box: var(--token-radius);
+  --container-page: var(--token-page-width);
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-text antialiased;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--token-color-text);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--token-color-text);
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto flex min-h-dvh w-full max-w-page flex-col gap-6 px-5 pt-4 pb-10;
+  }
+
+  .card {
+    @apply rounded-box border border-line p-4;
+  }
+
+  .card-muted {
+    @apply rounded-box bg-surface p-4;
+  }
+
+  .label {
+    @apply mb-2 text-sm font-semibold text-muted;
+  }
+
+  .hint {
+    @apply text-sm text-muted;
+  }
+
+  .field {
+    /* 16px 미만이면 iOS가 입력 시 화면을 확대한다. */
+    @apply w-full resize-none rounded-box border border-line bg-bg p-4 text-base placeholder:text-muted;
+  }
+
+  .btn-primary {
+    @apply min-h-12 w-full rounded-box bg-text px-4 text-base font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-35;
+  }
+
+  .link {
+    @apply inline-flex min-h-11 items-center text-sm underline underline-offset-4;
+  }
+
+  .mark {
+    @apply bg-accent text-text;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+}
