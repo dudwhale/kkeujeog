@@ -10,6 +10,7 @@ export const FIRST_VISIT_KEY = "kkeujeok:firstVisit";
 /** 속성이 없는 이벤트는 undefined */
 type Events = {
   landing_viewed: undefined;
+  write_cta_clicked: { source: "home_card" };
   question_viewed: undefined;
   example_toggled: { question_id: number };
   question_selected: { question_id: number; question_type: QuestionType; position: number };

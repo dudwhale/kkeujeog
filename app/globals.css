@@ -233,24 +233,25 @@
     @apply border-fg bg-surface font-bold text-fg ring-1 ring-fg;
   }
 
+  /* 위는 날짜, 아래는 그날의 기분 아이콘이나 점 */
   .day {
-    @apply flex h-12 items-center justify-center;
+    @apply flex h-14 flex-col items-center gap-0.5 rounded-box pt-1;
   }
 
   .day-number {
-    @apply flex size-10 items-center justify-center rounded-full text-sm tabular-nums;
+    @apply flex size-6 items-center justify-center text-sm tabular-nums;
+  }
+
+  .day-dot {
+    @apply mt-1.5 size-2 rounded-full bg-fg;
   }
 
   .day-today {
     @apply font-bold underline underline-offset-4;
   }
 
-  .day-written {
-    @apply bg-fg font-semibold text-bg;
-  }
-
-  .day[aria-pressed="true"] .day-number {
-    @apply ring-2 ring-fg ring-offset-2;
+  .day[aria-pressed="true"] {
+    @apply bg-surface font-bold ring-2 ring-fg;
   }
 
   .link {
