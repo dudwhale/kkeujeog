@@ -12,6 +12,7 @@ import { getDailyQuestions } from "@/lib/questions";
 import { track } from "@/lib/track";
 import type { DiaryEntry } from "@/lib/types";
 import { LoadingView } from "./LoadingView";
+import { MoodPicker } from "./MoodPicker";
 import { QuestionCards } from "./QuestionCards";
 
 const RETRY_MESSAGE = "첨삭하지 못했어요. 쓴 문장은 그대로 있으니 다시 시도해 주세요.";
@@ -49,6 +50,7 @@ export function DiaryForm({ today, onComplete }: Props) {
   const [draft] = useState(readDraft);
   const [text, setText] = useState(draft.text);
   const [selectedId, setSelectedId] = useState<number | null>(draft.selectedId);
+  const [mood, setMood] = useState(draft.mood);
   const [loading, setLoading] = useState(false);
   const [failure, setFailure] = useState<{ type: ErrorType; date: string } | null>(null);
   const submitting = useRef(false);
@@ -61,7 +63,7 @@ export function DiaryForm({ today, onComplete }: Props) {
     failure && (failure.type !== "rate_limited" || failure.date === today) ? failure.type : null;
   const submittable = question !== undefined && isSubmittable(text);
 
-  useEffect(() => writeDraft({ text, selectedId }), [text, selectedId]);
+  useEffect(() => writeDraft({ text, selectedId, mood }), [text, selectedId, mood]);
 
   useEffect(() => {
     if (!loading) return;
@@ -99,6 +101,7 @@ export function DiaryForm({ today, onComplete }: Props) {
       question: question.en,
       questionKo: question.ko,
       original,
+      mood, // 기분은 기기에만 저장하고 AI에 보내지 않는다.
     });
   }
 
@@ -106,6 +109,8 @@ export function DiaryForm({ today, onComplete }: Props) {
 
   return (
     <>
+      <MoodPicker value={mood} onChange={setMood} />
+
       <h1 className="text-2xl leading-snug font-bold">
         영어로 생각 안 해도 돼요.
         <br />

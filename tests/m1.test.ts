@@ -23,6 +23,7 @@ const entry: DiaryEntry = {
   highlights: [],
   reasons: ["이유"],
   expressions: [{ expression: "a", meaning: "뜻" }],
+  mood: null,
 };
 
 let data: Map<string, string>;
@@ -68,6 +69,15 @@ describe("날짜별 일기 저장", () => {
     saveRating(entry.date, undefined);
     expect(stored()[entry.date]).not.toHaveProperty("rating");
     expect(saveRating("2026-01-01", "up")).toBe(false);
+  });
+
+  it("기분을 저장하고, 없거나 잘못된 값은 null로 읽는다", () => {
+    saveDiary({ ...entry, mood: 4 });
+    expect(stored()[entry.date].mood).toBe(4);
+    for (const mood of [undefined, 0, 6, "5"]) {
+      data.set(DIARIES_KEY, JSON.stringify({ [entry.date]: { ...entry, mood } }));
+      expect(stored()[entry.date].mood).toBeNull();
+    }
   });
 
   it("이전 키의 일기를 옮기고 질문 번호와 뜻을 채운다", () => {
@@ -167,11 +177,13 @@ describe("쓰던 입력 유지", () => {
       },
     });
 
-    writeDraft({ text: "쓰던 문장", selectedId: 3 });
-    expect(readDraft()).toEqual({ text: "쓰던 문장", selectedId: 3 });
+    writeDraft({ text: "쓰던 문장", selectedId: 3, mood: 2 });
+    expect(readDraft()).toEqual({ text: "쓰던 문장", selectedId: 3, mood: 2 });
+    writeDraft({ text: "", selectedId: null, mood: 5 }); // 기분만 골라도 남는다.
+    expect(readDraft().mood).toBe(5);
     clearDraft();
     expect(session.has(DRAFT_KEY)).toBe(false);
     session.set(DRAFT_KEY, "{oops");
-    expect(readDraft()).toEqual({ text: "", selectedId: null });
+    expect(readDraft()).toEqual({ text: "", selectedId: null, mood: null });
   });
 });

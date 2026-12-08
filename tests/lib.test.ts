@@ -29,6 +29,7 @@ const entry: DiaryEntry = {
     { expression: "cheer someone up", meaning: "기분을 좋게 하다" },
     { expression: "talk with", meaning: "~와 이야기하다" },
   ],
+  mood: null,
 };
 
 describe("날짜와 질문", () => {

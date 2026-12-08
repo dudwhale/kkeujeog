@@ -1,3 +1,5 @@
+import type { Mood } from "./mood";
+
 export type QuestionType = "fact" | "feeling" | "pick";
 
 export type Question = {
@@ -26,6 +28,7 @@ export type DiaryEntry = Correction & {
   questionKo: string; // 작성 당시 한국어 뜻
   original: string;
   rating?: Rating;
+  mood: Mood | null; // 고르지 않으면 null
 };
 
 /** 날짜를 키로 모든 일기를 보관한다. 하루에 1개 */

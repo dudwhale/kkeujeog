@@ -1,3 +1,4 @@
+import { isMood } from "./mood";
 import { findQuestion } from "./questions";
 import type { DiaryEntry, DiaryStore, Rating, SavedExpression } from "./types";
 
@@ -85,6 +86,7 @@ function toDiaryEntry(value: unknown): DiaryEntry | null {
       (item): item is DiaryEntry["expressions"][number] =>
         isRecord(item) && isString(item.expression) && isString(item.meaning),
     ),
+    mood: isMood(value.mood) ? value.mood : null, // 이전 일기에는 없다.
   };
   if (value.rating === "up" || value.rating === "down") entry.rating = value.rating;
   return entry;

@@ -2,6 +2,7 @@ import type { TabId } from "@/components/navigation";
 import type { ErrorType } from "./api-client";
 import { dayNumber, toDateKey } from "./date";
 import type { InputLang } from "./input-lang";
+import type { Mood } from "./mood";
 import type { QuestionType, Rating } from "./types";
 
 export const FIRST_VISIT_KEY = "kkeujeok:firstVisit";
@@ -12,6 +13,7 @@ type Events = {
   question_viewed: undefined;
   example_toggled: { question_id: number };
   question_selected: { question_id: number; question_type: QuestionType; position: number };
+  mood_selected: { mood: Mood };
   input_started: { input_lang: "ko" | "en" };
   entry_submitted: { input_lang?: InputLang; char_count: number; time_to_submit?: number };
   correction_viewed: { highlight_count: number };
