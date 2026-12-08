@@ -1,5 +1,6 @@
 import type { TabId } from "@/components/navigation";
 import type { ErrorType } from "./api-client";
+import type { Category } from "./category";
 import { dayNumber, toDateKey } from "./date";
 import type { InputLang } from "./input-lang";
 import type { Mood } from "./mood";
@@ -27,6 +28,8 @@ type Events = {
   calendar_viewed: undefined;
   entry_detail_viewed: { days_ago: number };
   saved_list_viewed: undefined;
+  saved_search_used: undefined;
+  saved_filter_used: { category: Category };
   tab_clicked: { tab: TabId; layout: "bottom" | "sidebar" };
 };
 

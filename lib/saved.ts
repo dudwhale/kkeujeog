@@ -1,3 +1,4 @@
+import type { Category } from "./category";
 import type { DiaryEntry, SavedExpression } from "./types";
 
 export function savedId(date: string, expression: string): string {
@@ -25,11 +26,59 @@ export function addExpressions(
   return [...added, ...saved];
 }
 
-export function removeExpression(saved: SavedExpression[], id: string): SavedExpression[] {
-  return saved.filter((item) => item.id !== id);
-}
-
 /** 최신 날짜가 위로 온다. */
 export function sortByNewest(saved: SavedExpression[]): SavedExpression[] {
   return [...saved].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** 같은 표현을 하나로 합친 카드. 뜻과 주제는 가장 최근 것을 쓴다. */
+export type SavedCard = {
+  key: string;
+  expression: string;
+  meaning: string;
+  category: Category;
+  date: string; // 가장 최근 예문의 날짜
+  examples: Pick<SavedExpression, "id" | "date" | "example">[];
+};
+
+const cardKey = (expression: string) => expression.trim().toLowerCase();
+
+/** 최신 카드가 위로 온다. 저장 구조는 그대로 두고 화면에서만 합친다. */
+export function mergeSaved(saved: SavedExpression[]): SavedCard[] {
+  const cards = new Map<string, SavedCard>();
+  for (const { id, date, example, expression, meaning, category } of sortByNewest(saved)) {
+    const key = cardKey(expression);
+    const card = cards.get(key);
+    if (card) card.examples.push({ id, date, example });
+    else cards.set(key, { key, expression, meaning, category, date, examples: [{ id, date, example }] });
+  }
+  return [...cards.values()];
+}
+
+/** category가 null이면 전체. 검색어는 표현과 뜻에서 찾는다. */
+export function filterCards(
+  cards: SavedCard[],
+  query: string,
+  category: Category | null,
+): SavedCard[] {
+  const needle = query.trim().toLowerCase();
+  return cards.filter(
+    (card) =>
+      (category === null || card.category === category) &&
+      (card.key.includes(needle) || card.meaning.toLowerCase().includes(needle)),
+  );
+}
+
+/** 최신순 카드를 월(YYYY-MM)별로 묶는다. */
+export function groupByMonth(cards: SavedCard[]): { month: string; cards: SavedCard[] }[] {
+  const groups = new Map<string, SavedCard[]>();
+  for (const card of cards) {
+    const month = card.date.slice(0, 7);
+    groups.set(month, [...(groups.get(month) ?? []), card]);
+  }
+  return [...groups].map(([month, items]) => ({ month, cards: items }));
+}
+
+export function removeCard(saved: SavedExpression[], key: string): SavedExpression[] {
+  return saved.filter((item) => cardKey(item.expression) !== key);
 }

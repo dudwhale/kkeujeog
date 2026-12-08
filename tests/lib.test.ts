@@ -6,7 +6,14 @@ import { addDays, formatKoreanDate, toDateKey, toKstDateKey } from "@/lib/date";
 import { splitByHighlights } from "@/lib/highlight";
 import { isSubmittable, toSingleLine } from "@/lib/input";
 import { BASE_DATE, getDailyQuestions, getTomorrowQuestion } from "@/lib/questions";
-import { addExpressions, removeExpression, sortByNewest } from "@/lib/saved";
+import {
+  addExpressions,
+  filterCards,
+  groupByMonth,
+  mergeSaved,
+  removeCard,
+  sortByNewest,
+} from "@/lib/saved";
 import { parseDiary, parseSaved } from "@/lib/storage";
 import type { DiaryEntry } from "@/lib/types";
 
@@ -126,7 +133,7 @@ describe("저장", () => {
     expect(once).toHaveLength(1);
     expect(once[0]).toMatchObject({ date: entry.date, example: entry.corrected });
     expect(addExpressions(once, entry, selected)).toHaveLength(1);
-    expect(removeExpression(once, once[0].id)).toEqual([]);
+    expect(removeCard(once, "cheer someone up")).toEqual([]);
   });
 
   it("최신 날짜가 위로 온다", () => {
@@ -171,5 +178,47 @@ describe("표현 주제", () => {
   it("주제가 없는 이전 저장 표현은 etc로 읽는다", () => {
     const old = { id: "1", date: "2026-12-07", expression: "a", meaning: "뜻", example: "A." };
     expect(parseSaved(JSON.stringify([old]))[0].category).toBe("etc");
+  });
+});
+
+describe("표현 노트", () => {
+  const item = (date: string, expression: string, meaning = "뜻", category = "daily" as const) => ({
+    id: `${date}:${expression}`,
+    date,
+    expression,
+    meaning,
+    category,
+    example: `${expression} on ${date}`,
+  });
+  const saved = [
+    item("2026-11-30", "Stay home", "옛 뜻"),
+    item("2026-12-02", "doze off", "졸다"),
+    item("2026-12-05", "stay home", "집에 있다"),
+    item("2026-11-10", "all day", "하루 종일"),
+  ];
+  const cards = mergeSaved(saved);
+
+  it("같은 표현은 합치고 최근 뜻과 예문 순서를 쓴다", () => {
+    expect(cards.map((card) => card.key)).toEqual(["stay home", "doze off", "all day"]);
+    expect(cards[0]).toMatchObject({ meaning: "집에 있다", date: "2026-12-05" });
+    expect(cards[0].examples.map((example) => example.date)).toEqual(["2026-12-05", "2026-11-30"]);
+  });
+
+  it("합친 카드는 가장 최근 달에 넣는다", () => {
+    expect(groupByMonth(cards).map((g) => [g.month, g.cards.map((c) => c.key)])).toEqual([
+      ["2026-12", ["stay home", "doze off"]],
+      ["2026-11", ["all day"]],
+    ]);
+  });
+
+  it("표현과 뜻을 검색하고 주제와 함께 거른다", () => {
+    expect(filterCards(cards, "  STAY ", null).map((c) => c.key)).toEqual(["stay home"]);
+    expect(filterCards(cards, "졸", null).map((c) => c.key)).toEqual(["doze off"]);
+    expect(filterCards(cards, "", "food")).toEqual([]);
+    expect(filterCards(cards, "all", "daily")).toHaveLength(1);
+  });
+
+  it("카드를 지우면 합친 항목이 모두 지워진다", () => {
+    expect(removeCard(saved, "stay home").map((i) => i.expression)).toEqual(["doze off", "all day"]);
   });
 });
