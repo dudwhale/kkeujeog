@@ -25,7 +25,8 @@ type Events = {
   correction_rated: { rating: Rating | "none" };
   expressions_viewed: undefined;
   expressions_skipped: undefined;
-  expression_saved: { saved_count: number; deselected_count: number };
+  expression_saved: { expression_index: number }; // 카드 순서 1~3
+  expression_unsaved: { expression_index: number };
   tomorrow_preview_viewed: { location: PreviewLocation };
   calendar_viewed: undefined;
   entry_detail_viewed: { days_ago: number };

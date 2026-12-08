@@ -27,6 +27,10 @@ export function addExpressions(
   return [...added, ...saved];
 }
 
+export function removeExpression(saved: SavedExpression[], id: string): SavedExpression[] {
+  return saved.filter((item) => item.id !== id);
+}
+
 /** 최신 날짜가 위로 온다. */
 export function sortByNewest(saved: SavedExpression[]): SavedExpression[] {
   return [...saved].sort((a, b) => b.date.localeCompare(a.date));

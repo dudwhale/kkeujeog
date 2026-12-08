@@ -40,7 +40,7 @@ export function DoneStep({ date }: { date: string }) {
   );
 }
 
-/** 오늘 이미 쓴 뒤의 쓰기 화면: 오늘 일기와 남은 표현 저장 */
+/** 오늘 이미 쓴 뒤의 쓰기 화면: 오늘 일기와 표현 저장 */
 export function AlreadyWritten({ entry }: { entry: DiaryEntry }) {
   return (
     <>

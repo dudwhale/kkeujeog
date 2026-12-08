@@ -12,6 +12,7 @@ import {
   groupByMonth,
   mergeSaved,
   removeCard,
+  removeExpression,
   sortByNewest,
 } from "@/lib/saved";
 import { parseDiary, parseSaved } from "@/lib/storage";
@@ -165,6 +166,7 @@ describe("저장", () => {
     expect(once[0]).toMatchObject({ date: entry.date, example: entry.corrected });
     expect(addExpressions(once, entry, selected)).toHaveLength(1);
     expect(removeCard(once, "cheer someone up")).toEqual([]);
+    expect(removeExpression(once, once[0].id)).toEqual([]);
   });
 
   it("최신 날짜가 위로 온다", () => {
