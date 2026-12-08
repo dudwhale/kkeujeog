@@ -107,7 +107,12 @@
   }
 
   .tabbar .nav-capsule {
-    @apply flex-col gap-0.5 px-4 py-1 text-xs;
+    @apply flex-col gap-0.5 text-xs;
+  }
+
+  /* 하단 탭 바: 캡슐은 아이콘 뒤에만 두고 56×32로 고정한다. */
+  .tabbar .nav-iconbox {
+    @apply h-8 w-14 rounded-full;
   }
 
   .sidebar {
@@ -124,15 +129,24 @@
   }
 
   .sidebar .nav-capsule {
-    @apply w-full gap-3 px-4 py-2.5 text-sm;
+    @apply w-full gap-3 rounded-full px-4 py-2.5 text-sm;
   }
 
   .nav-capsule {
-    @apply flex items-center rounded-full text-fg-muted;
+    @apply flex items-center text-fg-muted;
+  }
+
+  .nav-iconbox {
+    @apply flex items-center justify-center;
   }
 
   .nav-item[aria-current="page"] .nav-capsule {
-    @apply bg-highlight font-bold text-fg;
+    @apply font-bold text-fg;
+  }
+
+  .tabbar .nav-item[aria-current="page"] .nav-iconbox,
+  .sidebar .nav-item[aria-current="page"] .nav-capsule {
+    @apply bg-highlight;
   }
 
   .nav-item[aria-disabled="true"] {

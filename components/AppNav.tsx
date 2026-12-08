@@ -30,10 +30,12 @@ function NavList({ layout }: { layout: Layout }) {
               }}
             >
               <span className="nav-capsule">
-                <Icon
-                  aria-hidden
-                  className={active && fillWhenActive ? "nav-icon nav-icon-filled" : "nav-icon"}
-                />
+                <span className="nav-iconbox">
+                  <Icon
+                    aria-hidden
+                    className={active && fillWhenActive ? "nav-icon nav-icon-filled" : "nav-icon"}
+                  />
+                </span>
                 <span>{label}</span>
               </span>
             </Link>
