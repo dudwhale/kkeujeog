@@ -8,7 +8,7 @@ import { AppHeader } from "./AppHeader";
 import { DiaryForm } from "./DiaryForm";
 import { ResultView } from "./ResultView";
 
-export function HomeScreen() {
+export function WriteScreen() {
   const today = useToday();
   const diaries = useDiaries();
   // 이번에 제출해 받은 결과. localStorage에 쓰지 못해도 보여준다.

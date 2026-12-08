@@ -41,8 +41,8 @@ npm run dev                  # http://localhost:3000
 app/
   layout.tsx            공통 레이아웃
   globals.css           디자인 토큰과 공통 클래스
-  page.tsx              홈 / 오늘의 결과
-  calendar/page.tsx     캘린더
+  page.tsx              홈 (캘린더)
+  write/page.tsx        쓰기와 결과 단계
   saved/page.tsx        표현 노트
   api/correct/route.ts  첨삭 API (입력 검사 → 호출 제한 → AI)
 components/             화면 구성 요소

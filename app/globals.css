@@ -20,7 +20,8 @@
 
   --token-space: 0.25rem; /* 간격의 기본 단위 */
   --token-radius: 0.5rem;
-  --token-content-width: 640px; /* 데스크톱 콘텐츠 최대 폭 */
+  --layout-shell-max: 1200px; /* 데스크톱: 사이드바+콘텐츠 틀 */
+  --layout-content-max: 720px; /* 데스크톱 콘텐츠 최대 폭 */
   --token-wide-width: 960px; /* 캘린더 2열 최대 폭 */
   --token-sidebar-width: 220px;
   --token-tabbar-height: 4rem;
@@ -103,7 +104,7 @@
   }
 
   .sidebar {
-    @apply fixed inset-y-0 left-0 z-10 hidden flex-col gap-4 border-r border-line bg-bg p-3 pt-5 lg:flex;
+    @apply sticky top-0 z-10 hidden h-dvh shrink-0 flex-col gap-4 border-r border-line bg-bg p-3 pt-5 lg:flex;
     width: var(--token-sidebar-width);
   }
 
@@ -215,13 +216,22 @@
 
 /* 컴포넌트 클래스보다 뒤에 적용한다. */
 @media (min-width: 1024px) {
+  /* 틀을 화면 가운데에 두고, 콘텐츠는 사이드바 바로 옆에서 시작한다. */
+  .app-shell {
+    display: flex;
+    max-width: var(--layout-shell-max);
+    margin-inline: auto;
+  }
+
   .app-main {
+    flex: 1;
+    min-width: 0;
     padding-bottom: 0;
-    padding-left: var(--token-sidebar-width);
   }
 
   .page {
-    max-width: var(--token-content-width);
+    max-width: var(--layout-content-max);
+    margin-inline: 0;
   }
 
   .page.page-wide {

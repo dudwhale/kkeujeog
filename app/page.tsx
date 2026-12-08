@@ -1,5 +1,5 @@
-import { HomeScreen } from "@/components/HomeScreen";
+import { CalendarScreen } from "@/components/CalendarScreen";
 
 export default function HomePage() {
-  return <HomeScreen />;
+  return <CalendarScreen />;
 }

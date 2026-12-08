@@ -17,8 +17,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ko">
       <body>
-        <AppNav />
-        <main className="app-main">{children}</main>
+        <div className="app-shell">
+          <AppNav />
+          <main className="app-main">{children}</main>
+        </div>
       </body>
     </html>
   );
