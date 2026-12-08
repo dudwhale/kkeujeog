@@ -7,7 +7,13 @@ import { parseSaved, readRaw, SAVED_KEY, writeJson } from "@/lib/storage";
 import { track } from "@/lib/track";
 import type { DiaryEntry } from "@/lib/types";
 
-export function ExpressionPicker({ entry }: { entry: DiaryEntry }) {
+type Props = {
+  entry: DiaryEntry;
+  onDone: () => void; // 저장했거나 건너뛴 뒤 완료 화면으로
+};
+
+/** 2단계: 핵심 표현 저장 */
+export function ExpressionPicker({ entry, onDone }: Props) {
   const saved = parseSaved(useStoredValue(SAVED_KEY) ?? null);
   const savedIds = new Set(saved.map((item) => item.id));
   // 기본값은 전체 선택이므로, 해제한 것만 기억한다.
@@ -40,11 +46,18 @@ export function ExpressionPicker({ entry }: { entry: DiaryEntry }) {
       saved_count: next.length - current.length,
       deselected_count: entry.expressions.length - selected.size,
     });
+    onDone();
+  }
+
+  function leave() {
+    if (!alreadySaved) track("expressions_skipped");
+    onDone();
   }
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="label mb-0">핵심 표현</h2>
+      <h1 className="text-xl font-bold">핵심 표현 챙기기</h1>
+      <p className="hint">고른 표현은 표현 노트에 담겨요.</p>
       <ul className="flex flex-col gap-2">
         {entry.expressions.map(({ expression, meaning }) => (
           <li key={expression}>
@@ -80,6 +93,9 @@ export function ExpressionPicker({ entry }: { entry: DiaryEntry }) {
         onClick={save}
       >
         {alreadySaved ? "저장됨" : "저장"}
+      </button>
+      <button type="button" className="btn-secondary" onClick={leave}>
+        {alreadySaved ? "다음" : "건너뛰기"}
       </button>
     </section>
   );

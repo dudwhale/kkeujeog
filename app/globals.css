@@ -175,7 +175,11 @@
   }
 
   .btn-primary {
-    @apply min-h-12 w-full rounded-box bg-fg px-4 text-base font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-35;
+    @apply flex min-h-12 w-full items-center justify-center rounded-box bg-fg px-4 text-base font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-35;
+  }
+
+  .btn-secondary {
+    @apply flex min-h-12 w-full items-center justify-center rounded-box border border-line px-4 text-base font-semibold;
   }
 
   .btn-rating {

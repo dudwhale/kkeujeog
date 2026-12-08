@@ -19,6 +19,8 @@ type Events = {
   correction_viewed: { highlight_count: number };
   correction_failed: { error_type: ErrorType };
   correction_rated: { rating: Rating | "none" };
+  expressions_viewed: undefined;
+  expressions_skipped: undefined;
   expression_saved: { saved_count: number; deselected_count: number };
   tomorrow_preview_viewed: undefined;
   calendar_viewed: undefined;

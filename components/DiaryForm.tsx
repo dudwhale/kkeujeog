@@ -55,6 +55,7 @@ export function DiaryForm({ today, onComplete }: Props) {
   const [failure, setFailure] = useState<{ type: ErrorType; date: string } | null>(null);
   const submitting = useRef(false);
   const composing = useRef(false);
+  const mounted = useRef(true);
 
   const questions = getDailyQuestions(today);
   const question = questions.find((item) => item.id === selectedId);
@@ -64,6 +65,13 @@ export function DiaryForm({ today, onComplete }: Props) {
   const submittable = question !== undefined && isSubmittable(text);
 
   useEffect(() => writeDraft({ text, selectedId, mood }), [text, selectedId, mood]);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!loading) return;
@@ -85,6 +93,8 @@ export function DiaryForm({ today, onComplete }: Props) {
       time_to_submit: secondsSinceInputStart(),
     });
     const result = await requestCorrection(question.en, original);
+    // 로딩 중에 화면을 벗어났으면 결과를 버린다. 쓰던 값은 남는다.
+    if (!mounted.current) return;
     submitting.current = false;
     setLoading(false);
 
