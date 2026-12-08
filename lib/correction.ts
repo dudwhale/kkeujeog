@@ -13,6 +13,15 @@ function toList(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
+const LONE_CONJUNCTIONS = new Set(
+  "and or but so because if when while as since though although unless until yet nor".split(" "),
+);
+
+/** 문장 부호로 끝나는 문장형이나 접속어 하나뿐인 표현은 표현 노트에 담지 않는다. */
+export function isUsefulExpression(expression: string): boolean {
+  return !/[.?!]$/.test(expression) && !LONE_CONJUNCTIONS.has(expression.toLowerCase());
+}
+
 /**
  * 모델 응답을 화면 규칙에 맞게 다듬는다. 쓸 수 없는 응답이면 null.
  * 구조화 출력은 개수와 길이 제한을 보장하지 않으므로 여기서 검사한다.
@@ -29,12 +38,11 @@ export function normalizeCorrection(raw: unknown, original: string): Correction 
     const record = (item ?? {}) as Record<string, unknown>;
     const expression = oneLine(record.expression);
     const meaning = oneLine(record.meaning);
-    if (!expression || !meaning) continue;
+    if (!expression || !meaning || !isUsefulExpression(expression)) continue;
     if (expressions.some((saved) => saved.expression === expression)) continue;
     expressions.push({ expression, meaning });
     if (expressions.length === MAX_EXPRESSIONS) break;
   }
-  if (expressions.length === 0) return null;
 
   if (corrected === oneLine(original)) {
     return { corrected, highlights: [], reasons: [NOTHING_TO_FIX], expressions };

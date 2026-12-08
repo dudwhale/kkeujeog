@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import questions from "@/data/questions.json";
-import { NOTHING_TO_FIX, normalizeCorrection } from "@/lib/correction";
+import { isUsefulExpression, NOTHING_TO_FIX, normalizeCorrection } from "@/lib/correction";
 import { addDays, formatKoreanDate, toDateKey, toKstDateKey } from "@/lib/date";
 import { splitByHighlights } from "@/lib/highlight";
 import { isSubmittable, toSingleLine } from "@/lib/input";
@@ -89,7 +89,8 @@ describe("첨삭 응답 정리", () => {
   });
 
   it("표현이나 이유가 없으면 실패로 처리한다", () => {
-    expect(normalizeCorrection({ ...raw, expressions: [] }, "친구")).toBeNull();
+    // 표현이 하나도 없어도 첨삭은 성공이다.
+    expect(normalizeCorrection({ ...raw, expressions: [] }, "친구")?.expressions).toEqual([]);
     expect(normalizeCorrection({ ...raw, reasons: [] }, "친구")).toBeNull();
     expect(normalizeCorrection(null, "친구")).toBeNull();
   });
@@ -138,5 +139,19 @@ describe("저장", () => {
     expect(parseDiary("{}")).toBeNull();
     expect(parseSaved('{"a":1}')).toEqual([]);
     expect(parseSaved('[null,{"id":"x"}]')).toEqual([]);
+  });
+});
+
+describe("표현 필터", () => {
+  it("문장형과 접속어 단독만 제거한다", () => {
+    const removed = ["so", "But", "because", "and", "It rains.", "How are you?", "So good!"];
+    const kept = ["so long", "even though", "oversleep", "and so on", "so I just", "stay home"];
+    expect(removed.filter(isUsefulExpression)).toEqual([]);
+    expect(kept.filter(isUsefulExpression)).toEqual(kept);
+  });
+
+  it("걸러서 0개가 되면 빈 목록으로 성공한다", () => {
+    const only = { ...raw, expressions: [{ expression: "so", meaning: "그래서" }] };
+    expect(normalizeCorrection(only, "친구")?.expressions).toEqual([]);
   });
 });

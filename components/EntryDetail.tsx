@@ -8,19 +8,21 @@ export function EntryDetail({ entry }: { entry: DiaryEntry }) {
     <section className="flex flex-col gap-4" aria-label="선택한 날의 일기">
       <h2 className="text-lg font-bold">{formatKoreanDate(entry.date)}의 일기</h2>
       <CorrectionSummary entry={entry} />
-      <div>
-        <h2 className="label">핵심 표현</h2>
-        <ul className="flex flex-col gap-2">
-          {entry.expressions.map(({ expression, meaning }) => (
-            <li key={expression} className="card">
-              <p className="font-semibold" lang="en">
-                {expression}
-              </p>
-              <p className="hint">{meaning}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {entry.expressions.length > 0 && (
+        <div>
+          <h2 className="label">핵심 표현</h2>
+          <ul className="flex flex-col gap-2">
+            {entry.expressions.map(({ expression, meaning }) => (
+              <li key={expression} className="card">
+                <p className="font-semibold" lang="en">
+                  {expression}
+                </p>
+                <p className="hint">{meaning}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

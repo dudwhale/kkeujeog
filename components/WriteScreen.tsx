@@ -85,7 +85,8 @@ export function WriteScreen() {
         <ResultStep
           entry={flow.entry}
           onRate={(rating) => handleRate(flow.entry.date, rating)}
-          onNext={() => showStep("expressions")}
+          // 걸러 낸 뒤 남은 표현이 없으면 2단계를 건너뛴다.
+          onNext={() => showStep(flow.entry.expressions.length > 0 ? "expressions" : "done")}
         />
       );
     }
