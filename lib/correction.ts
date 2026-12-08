@@ -1,3 +1,4 @@
+import { toCategory } from "./category";
 import { MAX_EXPRESSIONS, MAX_REASONS } from "./constants";
 import type { Correction, Expression } from "./types";
 
@@ -40,7 +41,7 @@ export function normalizeCorrection(raw: unknown, original: string): Correction 
     const meaning = oneLine(record.meaning);
     if (!expression || !meaning || !isUsefulExpression(expression)) continue;
     if (expressions.some((saved) => saved.expression === expression)) continue;
-    expressions.push({ expression, meaning });
+    expressions.push({ expression, meaning, category: toCategory(record.category) });
     if (expressions.length === MAX_EXPRESSIONS) break;
   }
 

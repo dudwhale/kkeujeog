@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import questions from "@/data/questions.json";
 import { isUsefulExpression, NOTHING_TO_FIX, normalizeCorrection } from "@/lib/correction";
+import { toCategory } from "@/lib/category";
 import { addDays, formatKoreanDate, toDateKey, toKstDateKey } from "@/lib/date";
 import { splitByHighlights } from "@/lib/highlight";
 import { isSubmittable, toSingleLine } from "@/lib/input";
@@ -26,8 +27,8 @@ const entry: DiaryEntry = {
   highlights: ["cheered me up"],
   reasons: ["하나"],
   expressions: [
-    { expression: "cheer someone up", meaning: "기분을 좋게 하다" },
-    { expression: "talk with", meaning: "~와 이야기하다" },
+    { expression: "cheer someone up", meaning: "기분을 좋게 하다", category: "emotion" },
+    { expression: "talk with", meaning: "~와 이야기하다", category: "people" },
   ],
   mood: null,
 };
@@ -153,5 +154,22 @@ describe("표현 필터", () => {
   it("걸러서 0개가 되면 빈 목록으로 성공한다", () => {
     const only = { ...raw, expressions: [{ expression: "so", meaning: "그래서" }] };
     expect(normalizeCorrection(only, "친구")?.expressions).toEqual([]);
+  });
+});
+
+describe("표현 주제", () => {
+  it("모르는 값과 빠진 값은 etc, 대소문자는 무시한다", () => {
+    expect(["Emotion", "work_study", "sports", undefined, 1].map(toCategory)).toEqual([
+      "emotion",
+      "work_study",
+      "etc",
+      "etc",
+      "etc",
+    ]);
+  });
+
+  it("주제가 없는 이전 저장 표현은 etc로 읽는다", () => {
+    const old = { id: "1", date: "2026-12-07", expression: "a", meaning: "뜻", example: "A." };
+    expect(parseSaved(JSON.stringify([old]))[0].category).toBe("etc");
   });
 });

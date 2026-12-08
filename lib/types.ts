@@ -1,3 +1,4 @@
+import type { Category } from "./category";
 import type { Mood } from "./mood";
 
 export type QuestionType = "fact" | "feeling" | "pick";
@@ -10,7 +11,7 @@ export type Question = {
   example: string;
 };
 
-export type Expression = { expression: string; meaning: string };
+export type Expression = { expression: string; meaning: string; category: Category };
 
 export type Correction = {
   corrected: string;

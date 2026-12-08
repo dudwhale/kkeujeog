@@ -13,11 +13,12 @@ export function addExpressions(
   const existing = new Set(saved.map((item) => item.id));
   const added = entry.expressions
     .filter(({ expression }) => selected.has(expression))
-    .map(({ expression, meaning }) => ({
+    .map(({ expression, meaning, category }) => ({
       id: savedId(entry.date, expression),
       date: entry.date,
       expression,
       meaning,
+      category,
       example: entry.corrected,
     }))
     .filter((item) => !existing.has(item.id));

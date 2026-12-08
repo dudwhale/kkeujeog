@@ -1,3 +1,4 @@
+import { toCategory } from "./category";
 import { isMood } from "./mood";
 import { findQuestion } from "./questions";
 import type { DiaryEntry, DiaryStore, Rating, SavedExpression } from "./types";
@@ -82,10 +83,12 @@ function toDiaryEntry(value: unknown): DiaryEntry | null {
     corrected,
     highlights: highlights.filter(isString),
     reasons: reasons.filter(isString),
-    expressions: expressions.filter(
-      (item): item is DiaryEntry["expressions"][number] =>
-        isRecord(item) && isString(item.expression) && isString(item.meaning),
-    ),
+    expressions: expressions
+      .filter(
+        (item): item is DiaryEntry["expressions"][number] =>
+          isRecord(item) && isString(item.expression) && isString(item.meaning),
+      )
+      .map((item) => ({ ...item, category: toCategory(item.category) })), // 이전 일기에는 없다.
     mood: isMood(value.mood) ? value.mood : null, // 이전 일기에는 없다.
   };
   if (value.rating === "up" || value.rating === "down") entry.rating = value.rating;
@@ -160,9 +163,11 @@ export function migrateLegacyDiary(): void {
 export function parseSaved(raw: string | null): SavedExpression[] {
   const data = parseJson(raw);
   if (!Array.isArray(data)) return [];
-  return data.filter(
-    (item): item is SavedExpression =>
-      !!item &&
-      [item.id, item.date, item.expression, item.meaning, item.example].every(isString),
-  );
+  return data
+    .filter(
+      (item): item is SavedExpression =>
+        !!item &&
+        [item.id, item.date, item.expression, item.meaning, item.example].every(isString),
+    )
+    .map((item) => ({ ...item, category: toCategory(item.category) }));
 }

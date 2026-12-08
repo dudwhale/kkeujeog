@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { CATEGORIES } from "@/lib/category";
 import { MAX_TOKENS, SERVER_TIMEOUT_MS } from "@/lib/constants";
 import { normalizeCorrection } from "@/lib/correction";
 import type { Correction } from "@/lib/types";
@@ -15,7 +16,8 @@ Produce:
   - Mixed input: the words you changed or filled in.
   - No changes: empty array.
 - reasons: at most 3 short lines in Korean, one sentence each, friendly "~요" style. For English or mixed input, explain why you changed it. For Korean input, explain why you expressed it that way.
-- expressions: 1 to 3 reusable expressions that appear in "corrected", each with a short Korean meaning. Each one is a phrase of two or more words in dictionary form: verbs in the base form (for example "cheer someone up", "stay home", "all day"). Never give a single word such as "so", and never a complete sentence or clause: no subject (not "it rains"), no conjugated verb, no sentence punctuation.`;
+- expressions: 1 to 3 reusable expressions that appear in "corrected", each with a short Korean meaning. Each one is a phrase of two or more words in dictionary form: verbs in the base form (for example "cheer someone up", "stay home", "all day"). Never give a single word such as "so", and never a complete sentence or clause: no subject (not "it rains"), no conjugated verb, no sentence punctuation.
+  - category: the topic of each expression. emotion (feelings), daily (routines and everyday actions), food, people (relationships and interactions), work_study (job, job search, study), place_weather (places, travel, weather), or etc (none of these).`;
 
 const SCHEMA = {
   type: "object",
@@ -30,8 +32,9 @@ const SCHEMA = {
         properties: {
           expression: { type: "string" },
           meaning: { type: "string" },
+          category: { type: "string", enum: CATEGORIES.map((item) => item.value) },
         },
-        required: ["expression", "meaning"],
+        required: ["expression", "meaning", "category"],
         additionalProperties: false,
       },
     },

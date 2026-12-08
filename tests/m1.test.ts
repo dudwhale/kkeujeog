@@ -22,7 +22,7 @@ const entry: DiaryEntry = {
   corrected: "Corrected.",
   highlights: [],
   reasons: ["이유"],
-  expressions: [{ expression: "a", meaning: "뜻" }],
+  expressions: [{ expression: "a", meaning: "뜻", category: "etc" }],
   mood: null,
 };
 
