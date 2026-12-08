@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { isSubmittable, toSingleLine } from "@/lib/input";
 import { isKnownQuestion } from "@/lib/questions";
 import { correctDiary } from "@/lib/server/correct";
@@ -6,7 +7,7 @@ import { clientIp, consumeDailyQuota } from "@/lib/server/rate-limit";
 export const runtime = "nodejs";
 export const maxDuration = 20;
 
-type ErrorCode = "invalid_input" | "rate_limited" | "server_error" | "ai_failed";
+type ErrorCode = "invalid_input" | "rate_limited" | "server_error" | "ai_failed" | "ai_timeout";
 
 function fail(status: number, error: ErrorCode) {
   return Response.json({ error }, { status });
@@ -50,6 +51,8 @@ export async function POST(request: Request) {
     const detail =
       error instanceof SyntaxError ? error.name : error instanceof Error ? error.message : "unknown";
     console.error("Correction failed:", detail);
+    // 시간 초과는 화면에서 구분해 기록한다.
+    if (error instanceof Anthropic.APIConnectionTimeoutError) return fail(504, "ai_timeout");
     return fail(502, "ai_failed");
   }
 }

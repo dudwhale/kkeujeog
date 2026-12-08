@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { AppNav } from "@/components/AppNav";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,13 +10,15 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover", // safe-area-inset 값이 적용되게 한다.
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
       <body>
-        <main className="page">{children}</main>
+        <AppNav />
+        <main className="app-main">{children}</main>
       </body>
     </html>
   );

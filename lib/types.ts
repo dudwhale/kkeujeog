@@ -1,4 +1,12 @@
-export type Question = { id: number; en: string; ko: string };
+export type QuestionType = "fact" | "feeling" | "pick";
+
+export type Question = {
+  id: number;
+  type: QuestionType;
+  en: string;
+  ko: string;
+  example: string;
+};
 
 export type Expression = { expression: string; meaning: string };
 
@@ -9,11 +17,19 @@ export type Correction = {
   expressions: Expression[];
 };
 
+export type Rating = "up" | "down";
+
 export type DiaryEntry = Correction & {
   date: string; // YYYY-MM-DD, 기기 현지 날짜
-  question: string;
+  questionId: number;
+  question: string; // 작성 당시 영어 질문
+  questionKo: string; // 작성 당시 한국어 뜻
   original: string;
+  rating?: Rating;
 };
+
+/** 날짜를 키로 모든 일기를 보관한다. 하루에 1개 */
+export type DiaryStore = Record<string, DiaryEntry>;
 
 export type SavedExpression = Expression & {
   id: string;

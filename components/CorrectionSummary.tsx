@@ -1,0 +1,41 @@
+import type { DiaryEntry } from "@/lib/types";
+import { HighlightedText } from "./HighlightedText";
+
+/** 질문, 원문, 고친 문장, 고친 이유. 결과 화면과 캘린더에서 함께 쓴다. */
+export function CorrectionSummary({ entry }: { entry: DiaryEntry }) {
+  return (
+    <>
+      {entry.question && (
+        <section className="card-muted">
+          <h2 className="label">질문</h2>
+          <p className="font-semibold" lang="en">
+            {entry.question}
+          </p>
+          <p className="hint">{entry.questionKo}</p>
+        </section>
+      )}
+
+      <div className="flex flex-col gap-3">
+        <section className="card">
+          <h2 className="label">내가 쓴 문장</h2>
+          <p>{entry.original}</p>
+        </section>
+        <section className="card border-fg">
+          <h2 className="label">고친 문장</h2>
+          <p className="text-lg leading-relaxed" lang="en">
+            <HighlightedText text={entry.corrected} highlights={entry.highlights} />
+          </p>
+        </section>
+      </div>
+
+      <section>
+        <h2 className="label">고친 이유</h2>
+        <ul className="flex list-disc flex-col gap-1 pl-5">
+          {entry.reasons.map((reason) => (
+            <li key={reason}>{reason}</li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+}

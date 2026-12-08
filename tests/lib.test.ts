@@ -4,7 +4,7 @@ import { NOTHING_TO_FIX, normalizeCorrection } from "@/lib/correction";
 import { addDays, formatKoreanDate, toDateKey, toKstDateKey } from "@/lib/date";
 import { splitByHighlights } from "@/lib/highlight";
 import { isSubmittable, toSingleLine } from "@/lib/input";
-import { getQuestion } from "@/lib/questions";
+import { BASE_DATE, getDailyQuestions, getTomorrowQuestion } from "@/lib/questions";
 import { addExpressions, removeExpression, sortByNewest } from "@/lib/saved";
 import { parseDiary, parseSaved } from "@/lib/storage";
 import type { DiaryEntry } from "@/lib/types";
@@ -18,7 +18,9 @@ const raw = {
 
 const entry: DiaryEntry = {
   date: "2026-12-07",
+  questionId: questions[0].id,
   question: questions[0].en,
+  questionKo: questions[0].ko,
   original: "친구 덕분에 기분이 좋아졌어",
   corrected: raw.corrected,
   highlights: ["cheered me up"],
@@ -41,10 +43,25 @@ describe("날짜와 질문", () => {
     expect(toKstDateKey(new Date("2026-12-07T15:00:00Z"))).toBe("2026-12-08");
   });
 
-  it("같은 날은 같은 질문, 목록이 끝나면 반복한다", () => {
-    expect(getQuestion("2026-12-07")).toBe(getQuestion("2026-12-07"));
-    expect(getQuestion(addDays("2026-12-07", questions.length))).toBe(getQuestion("2026-12-07"));
-    expect(getQuestion(addDays("2026-12-07", 1))).not.toBe(getQuestion("2026-12-07"));
+  it("fact, feeling, pick 순서로 하나씩 고른다", () => {
+    const today = getDailyQuestions(BASE_DATE);
+    expect(today.map((question) => question.type)).toEqual(["fact", "feeling", "pick"]);
+    expect(today.map((question) => question.id)).toEqual(
+      ["fact", "feeling", "pick"].map((type) => questions.find((q) => q.type === type)?.id),
+    );
+  });
+
+  it("유형별 15개를 돌고 다시 처음부터, 기준일 이전도 고른다", () => {
+    const today = getDailyQuestions(BASE_DATE);
+    expect(getDailyQuestions(addDays(BASE_DATE, 15))).toEqual(today);
+    expect(getDailyQuestions(addDays(BASE_DATE, 1))).not.toEqual(today);
+    expect(getDailyQuestions(addDays(BASE_DATE, -1))).toEqual(
+      getDailyQuestions(addDays(BASE_DATE, 14)),
+    );
+  });
+
+  it("내일 미리 보기는 다음 날의 첫 번째 카드", () => {
+    expect(getTomorrowQuestion("2026-12-08")).toEqual(getDailyQuestions("2026-12-09")[0]);
   });
 });
 

@@ -10,17 +10,29 @@
 
   --token-color-bg: #ffffff;
   --token-color-surface: #f5f5f5;
-  --token-color-text: #111111;
-  --token-color-muted: #5c5c5c;
+  --token-color-fg: #111111;
+  --token-color-fg-muted: #6b6b6b;
   --token-color-line: #d9d9d9;
-  --token-color-accent: #ffe45c; /* 강조색: 형광펜 */
+  --token-color-highlight: #ffe45c; /* 배경 전용: 형광펜, 활성 탭 캡슐 */
 
   --token-font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI",
     "Malgun Gothic", Roboto, sans-serif;
 
   --token-space: 0.25rem; /* 간격의 기본 단위 */
   --token-radius: 0.5rem;
-  --token-page-width: 430px;
+  --token-content-width: 640px; /* 데스크톱 콘텐츠 최대 폭 */
+  --token-wide-width: 960px; /* 캘린더 2열 최대 폭 */
+  --token-sidebar-width: 220px;
+  --token-tabbar-height: 4rem;
+  --token-icon-size: 24px;
+  --token-icon-stroke: 1.75;
+}
+
+/* 1024px 이상은 데스크톱 */
+@media (min-width: 1024px) {
+  :root {
+    --token-icon-size: 20px;
+  }
 }
 
 /* Tailwind 테마는 토큰만 참조한다. 기본 색상표는 제거한다. */
@@ -28,41 +40,113 @@
   --color-*: initial;
   --color-bg: var(--token-color-bg);
   --color-surface: var(--token-color-surface);
-  --color-text: var(--token-color-text);
-  --color-muted: var(--token-color-muted);
+  --color-fg: var(--token-color-fg);
+  --color-fg-muted: var(--token-color-fg-muted);
   --color-line: var(--token-color-line);
-  --color-accent: var(--token-color-accent);
+  --color-highlight: var(--token-color-highlight);
 
   --font-sans: var(--token-font-sans);
   --spacing: var(--token-space);
   --radius-box: var(--token-radius);
-  --container-page: var(--token-page-width);
+  --breakpoint-lg: 1024px;
 }
 
 @layer base {
   body {
-    @apply bg-bg font-sans text-text antialiased;
+    @apply bg-bg font-sans text-fg antialiased;
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
 
   :focus-visible {
-    outline: 2px solid var(--token-color-text);
+    outline: 2px solid var(--token-color-fg);
     outline-offset: 2px;
   }
 
-  input[type="checkbox"] {
-    accent-color: var(--token-color-text);
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--token-color-fg);
   }
 }
 
 @layer components {
+  /* 하단 탭 바(1023px 이하)와 사이드바(1024px 이상)에 가리지 않게 한다. */
+  .app-main {
+    @apply min-h-dvh;
+    padding-bottom: calc(var(--token-tabbar-height) + env(safe-area-inset-bottom));
+  }
+
   .page {
-    @apply mx-auto flex min-h-dvh w-full max-w-page flex-col gap-6 px-5 pt-4 pb-10;
+    @apply mx-auto flex w-full flex-col gap-6 px-5 pt-4 pb-10;
+  }
+
+  .tabbar {
+    @apply fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg lg:hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .tabbar .nav-list {
+    @apply flex;
+    height: var(--token-tabbar-height);
+  }
+
+  .tabbar .nav-cell {
+    @apply min-w-11 flex-1;
+  }
+
+  .tabbar .nav-item {
+    @apply flex h-full items-center justify-center;
+  }
+
+  .tabbar .nav-capsule {
+    @apply flex-col gap-0.5 px-4 py-1 text-xs;
+  }
+
+  .sidebar {
+    @apply fixed inset-y-0 left-0 z-10 hidden flex-col gap-4 border-r border-line bg-bg p-3 pt-5 lg:flex;
+    width: var(--token-sidebar-width);
+  }
+
+  .sidebar .nav-list {
+    @apply flex flex-col gap-1;
+  }
+
+  .sidebar .nav-item {
+    @apply flex min-h-11 items-center;
+  }
+
+  .sidebar .nav-capsule {
+    @apply w-full gap-3 px-4 py-2.5 text-sm;
+  }
+
+  .nav-capsule {
+    @apply flex items-center rounded-full text-fg-muted;
+  }
+
+  .nav-item[aria-current="page"] .nav-capsule {
+    @apply bg-highlight font-bold text-fg;
+  }
+
+  .nav-item[aria-disabled="true"] {
+    @apply cursor-not-allowed opacity-35;
+  }
+
+  .nav-icon {
+    width: var(--token-icon-size);
+    height: var(--token-icon-size);
+    stroke-width: var(--token-icon-stroke);
+  }
+
+  .nav-icon-filled {
+    fill: currentColor;
   }
 
   .card {
     @apply rounded-box border border-line p-4;
+  }
+
+  .card-selected {
+    @apply border-fg ring-1 ring-fg;
   }
 
   .card-muted {
@@ -70,20 +154,52 @@
   }
 
   .label {
-    @apply mb-2 text-sm font-semibold text-muted;
+    @apply mb-2 text-sm font-semibold text-fg-muted;
   }
 
   .hint {
-    @apply text-sm text-muted;
+    @apply text-sm text-fg-muted;
   }
 
   .field {
     /* 16px 미만이면 iOS가 입력 시 화면을 확대한다. */
-    @apply w-full resize-none rounded-box border border-line bg-bg p-4 text-base placeholder:text-muted;
+    @apply w-full resize-none rounded-box border border-line bg-bg p-4 text-base placeholder:text-fg-muted;
   }
 
   .btn-primary {
-    @apply min-h-12 w-full rounded-box bg-text px-4 text-base font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-35;
+    @apply min-h-12 w-full rounded-box bg-fg px-4 text-base font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-35;
+  }
+
+  .btn-rating {
+    @apply min-h-11 min-w-14 rounded-box border border-line text-xl;
+  }
+
+  .btn-rating[aria-pressed="true"] {
+    @apply border-fg bg-surface ring-1 ring-fg;
+  }
+
+  .btn-icon {
+    @apply inline-flex size-11 items-center justify-center rounded-box disabled:cursor-not-allowed disabled:opacity-35;
+  }
+
+  .day {
+    @apply flex h-12 items-center justify-center;
+  }
+
+  .day-number {
+    @apply flex size-10 items-center justify-center rounded-full text-sm tabular-nums;
+  }
+
+  .day-today {
+    @apply font-bold underline underline-offset-4;
+  }
+
+  .day-written {
+    @apply bg-fg font-semibold text-bg;
+  }
+
+  .day[aria-pressed="true"] .day-number {
+    @apply ring-2 ring-fg ring-offset-2;
   }
 
   .link {
@@ -91,8 +207,24 @@
   }
 
   .mark {
-    @apply bg-accent text-text;
+    @apply bg-highlight text-fg;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
+  }
+}
+
+/* 컴포넌트 클래스보다 뒤에 적용한다. */
+@media (min-width: 1024px) {
+  .app-main {
+    padding-bottom: 0;
+    padding-left: var(--token-sidebar-width);
+  }
+
+  .page {
+    max-width: var(--token-content-width);
+  }
+
+  .page.page-wide {
+    max-width: var(--token-wide-width);
   }
 }

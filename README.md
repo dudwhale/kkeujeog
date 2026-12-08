@@ -41,11 +41,13 @@ npm run dev                  # http://localhost:3000
 app/
   layout.tsx            공통 레이아웃
   globals.css           디자인 토큰과 공통 클래스
-  page.tsx              메인 / 오늘의 결과
-  saved/page.tsx        저장한 표현
+  page.tsx              홈 / 오늘의 결과
+  calendar/page.tsx     캘린더
+  saved/page.tsx        표현 노트
   api/correct/route.ts  첨삭 API (입력 검사 → 호출 제한 → AI)
 components/             화면 구성 요소
-lib/                    날짜, 질문, 저장, 강조 등 로직
+  navigation.ts         탭 이름, 경로, 아이콘
+lib/                    날짜, 질문, 저장, 강조, 이벤트 등 로직
   server/               Claude 호출, 호출 제한 (서버 전용)
 data/questions.json     오늘의 질문
 tests/                  단위 테스트
@@ -54,7 +56,8 @@ tests/                  단위 테스트
 ## 자주 바꾸는 것
 
 - **비주얼**: `app/globals.css`의 토큰(`--token-*`)과 `@layer components` 클래스를 수정합니다.
-- **질문**: `data/questions.json`에 `{ "id", "en", "ko" }`를 추가합니다. 현재는 M1용 더미 3개이며, 출시 전 14개 이상이 필요합니다(PRD 6.8에 초안). 개수를 바꾸면 날짜별 질문 순서가 달라집니다.
+- **질문**: `data/questions.json`에 `{ "id", "type", "en", "ko", "example" }`를 둡니다. `type`은 `fact`, `feeling`, `pick`이며 날짜마다 유형별로 1개씩 보여줍니다(PRD 6.8). 개수를 바꾸면 날짜별 질문 순서가 달라집니다.
+- **탭과 아이콘**: `components/navigation.ts`를 수정합니다.
 - **이벤트 수집**: `lib/track.ts`의 `track` 함수를 바꿉니다. 지금은 콘솔에만 기록합니다.
 
 ## Vercel 배포

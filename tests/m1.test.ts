@@ -1,0 +1,156 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import questions from "@/data/questions.json";
+import { requestCorrection } from "@/lib/api-client";
+import { monthCells, shiftMonth } from "@/lib/calendar";
+import { detectInputLang, firstLetterLang } from "@/lib/input-lang";
+import {
+  DIARIES_KEY,
+  LEGACY_DIARY_KEY,
+  migrateLegacyDiary,
+  parseDiaries,
+  saveDiary,
+  saveRating,
+} from "@/lib/storage";
+import type { DiaryEntry } from "@/lib/types";
+
+const entry: DiaryEntry = {
+  date: "2026-12-08",
+  questionId: questions[0].id,
+  question: questions[0].en,
+  questionKo: questions[0].ko,
+  original: "원문",
+  corrected: "Corrected.",
+  highlights: [],
+  reasons: ["이유"],
+  expressions: [{ expression: "a", meaning: "뜻" }],
+};
+
+let data: Map<string, string>;
+
+beforeEach(() => {
+  data = new Map();
+  vi.stubGlobal("window", {
+    localStorage: {
+      getItem: (key: string) => data.get(key) ?? null,
+      setItem: (key: string, value: string) => void data.set(key, value),
+      removeItem: (key: string) => void data.delete(key),
+    },
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+const stored = () => parseDiaries(data.get(DIARIES_KEY) ?? null);
+
+describe("날짜별 일기 저장", () => {
+  it("지난 일기를 덮어쓰지 않고, 손상된 항목도 지우지 않는다", () => {
+    data.set(DIARIES_KEY, JSON.stringify({ "2026-12-01": { broken: true } }));
+    saveDiary({ ...entry, date: "2026-12-07" });
+    saveDiary(entry);
+    expect(Object.keys(stored())).toEqual(["2026-12-07", "2026-12-08"]);
+    expect(JSON.parse(data.get(DIARIES_KEY)!)["2026-12-01"]).toEqual({ broken: true });
+  });
+
+  it("전체가 깨졌으면 원본을 백업한다", () => {
+    data.set(DIARIES_KEY, "{oops");
+    saveDiary(entry);
+    expect(data.get(`${DIARIES_KEY}:backup`)).toBe("{oops");
+    expect(stored()[entry.date]).toEqual(entry);
+  });
+
+  it("평가를 저장하고 해제한다", () => {
+    saveDiary(entry);
+    expect(saveRating(entry.date, "up")).toBe(true);
+    expect(stored()[entry.date].rating).toBe("up");
+    saveRating(entry.date, undefined);
+    expect(stored()[entry.date]).not.toHaveProperty("rating");
+    expect(saveRating("2026-01-01", "up")).toBe(false);
+  });
+
+  it("이전 키의 일기를 옮기고 질문 번호와 뜻을 채운다", () => {
+    const { date, question, original, corrected, highlights, reasons, expressions } = entry;
+    const old = { date, question, original, corrected, highlights, reasons, expressions };
+    data.set(LEGACY_DIARY_KEY, JSON.stringify(old));
+    expect(parseDiaries(null, data.get(LEGACY_DIARY_KEY)!)[date]).toEqual(entry);
+    migrateLegacyDiary();
+    expect(stored()[date]).toEqual(entry);
+    expect(data.has(LEGACY_DIARY_KEY)).toBe(false);
+  });
+
+  it("저장에 실패하면 이전 키를 남긴다", () => {
+    data.set(LEGACY_DIARY_KEY, JSON.stringify(entry));
+    window.localStorage.setItem = () => {
+      throw new Error("quota");
+    };
+    migrateLegacyDiary();
+    expect(data.has(LEGACY_DIARY_KEY)).toBe(true);
+  });
+});
+
+describe("이벤트", () => {
+  it("모든 이벤트에 첫 방문 후 일수를 담고, 첫 방문일은 덮어쓰지 않는다", async () => {
+    vi.resetModules();
+    const { track, trackOnce, FIRST_VISIT_KEY } = await import("@/lib/track");
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
+    vi.useFakeTimers();
+
+    vi.setSystemTime(new Date(2026, 11, 8, 23, 0));
+    trackOnce("landing_viewed");
+    trackOnce("landing_viewed");
+    vi.setSystemTime(new Date(2026, 11, 11, 1, 0));
+    track("correction_rated", { rating: "none" });
+
+    expect(data.get(FIRST_VISIT_KEY)).toBe("2026-12-08");
+    expect(log.mock.calls).toEqual([
+      ["[event]", "landing_viewed", { days_since_first_visit: 0 }],
+      ["[event]", "correction_rated", { rating: "none", days_since_first_visit: 3 }],
+    ]);
+    log.mockRestore();
+  });
+});
+
+describe("첨삭 요청 실패 구분", () => {
+  it.each([
+    [429, "rate_limited"],
+    [400, "invalid_input"],
+    [504, "timeout"],
+    [502, "server"],
+    [503, "server"],
+  ])("%i → %s", async (status, errorType) => {
+    vi.stubGlobal("fetch", async () => new Response("{}", { status }));
+    expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType });
+  });
+
+  it("시간 초과와 네트워크 오류", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new DOMException("timeout", "TimeoutError");
+    });
+    expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType: "timeout" });
+    vi.stubGlobal("fetch", async () => {
+      throw new TypeError("failed to fetch");
+    });
+    expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType: "network" });
+  });
+});
+
+describe("입력 언어와 달력", () => {
+  it("입력 언어를 구분한다", () => {
+    expect(detectInputLang("오늘 피곤했어")).toBe("ko");
+    expect(detectInputLang("I was tired")).toBe("en");
+    expect(detectInputLang("오늘 so tired")).toBe("mixed");
+    expect(detectInputLang("123 !")).toBeNull();
+    expect(firstLetterLang("1. ㅇ")).toBe("ko");
+    expect(firstLetterLang("  hi 안녕")).toBe("en");
+  });
+
+  it("달의 칸 수와 월 이동", () => {
+    const cells = monthCells("2026-12"); // 12월 1일은 화요일
+    expect(cells.slice(0, 3)).toEqual([null, null, "2026-12-01"]);
+    expect(cells.at(-1)).toBe("2026-12-31");
+    expect(shiftMonth("2026-01", -1)).toBe("2025-12");
+    expect(monthCells("2028-02").filter(Boolean)).toHaveLength(29);
+  });
+});

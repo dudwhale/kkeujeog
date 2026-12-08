@@ -1,11 +1,17 @@
 import { CLIENT_TIMEOUT_MS } from "./constants";
 import type { Correction } from "./types";
 
-export type FailureReason = "rate_limited" | "invalid_input" | "failed";
+export type ErrorType = "timeout" | "network" | "server" | "rate_limited" | "invalid_input";
 
 export type CorrectionResult =
   | { ok: true; correction: Correction }
-  | { ok: false; reason: FailureReason };
+  | { ok: false; errorType: ErrorType };
+
+function statusToErrorType(status: number): ErrorType {
+  if (status === 429) return "rate_limited";
+  if (status === 400) return "invalid_input";
+  return status === 504 ? "timeout" : "server";
+}
 
 export async function requestCorrection(
   question: string,
@@ -18,11 +24,11 @@ export async function requestCorrection(
       body: JSON.stringify({ question, text }),
       signal: AbortSignal.timeout(CLIENT_TIMEOUT_MS),
     });
-    if (response.status === 429) return { ok: false, reason: "rate_limited" };
-    if (response.status === 400) return { ok: false, reason: "invalid_input" };
-    if (!response.ok) return { ok: false, reason: "failed" };
+    if (!response.ok) return { ok: false, errorType: statusToErrorType(response.status) };
     return { ok: true, correction: (await response.json()) as Correction };
-  } catch {
-    return { ok: false, reason: "failed" }; // 시간 초과, 네트워크 오류
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "";
+    if (name === "TimeoutError") return { ok: false, errorType: "timeout" };
+    return { ok: false, errorType: name === "SyntaxError" ? "server" : "network" };
   }
 }

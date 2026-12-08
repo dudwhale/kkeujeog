@@ -1,26 +1,31 @@
 "use client";
 
-import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { useStoredValue } from "@/lib/hooks";
 import { formatKoreanDate } from "@/lib/date";
 import { removeExpression, sortByNewest } from "@/lib/saved";
 import { parseSaved, readRaw, SAVED_KEY, writeJson } from "@/lib/storage";
+import { track } from "@/lib/track";
 
 export function SavedList() {
   const stored = useStoredValue(SAVED_KEY);
   const items = sortByNewest(parseSaved(stored ?? null));
+  const viewed = useRef(false);
+
+  useEffect(() => {
+    if (viewed.current) return;
+    viewed.current = true;
+    track("saved_list_viewed");
+  }, []);
 
   function remove(id: string) {
     writeJson(SAVED_KEY, removeExpression(parseSaved(readRaw(SAVED_KEY)), id));
   }
 
   return (
-    <>
+    <div className="page">
       <header>
-        <Link href="/" className="link">
-          ← 돌아가기
-        </Link>
-        <h1 className="text-xl font-bold">저장한 표현</h1>
+        <h1 className="text-xl font-bold">표현 노트</h1>
         <p className="hint">이 기기에만 저장돼요</p>
       </header>
 
@@ -56,6 +61,6 @@ export function SavedList() {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }

@@ -1,9 +1,16 @@
-import type { DiaryEntry, SavedExpression } from "./types";
+import { findQuestion } from "./questions";
+import type { DiaryEntry, DiaryStore, Rating, SavedExpression } from "./types";
 
-export const DIARY_KEY = "kkeujeok:diary";
+export const DIARIES_KEY = "kkeujeok:diaries";
+/** 일기를 1건만 저장하던 이전 키 */
+export const LEGACY_DIARY_KEY = "kkeujeok:diary";
 export const SAVED_KEY = "kkeujeok:saved";
 
 const listeners = new Set<() => void>();
+
+function notify() {
+  listeners.forEach((listener) => listener());
+}
 
 export function subscribeStorage(listener: () => void): () => void {
   listeners.add(listener);
@@ -29,7 +36,7 @@ export function writeJson(key: string, value: unknown): boolean {
   } catch {
     return false;
   }
-  listeners.forEach((listener) => listener());
+  notify();
   return true;
 }
 
@@ -44,20 +51,108 @@ function parseJson(raw: string | null): unknown {
 
 const isString = (value: unknown): value is string => typeof value === "string";
 
-export function parseDiary(raw: string | null): DiaryEntry | null {
-  const data = parseJson(raw) as Partial<DiaryEntry> | null;
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** 쓸 수 없는 값이면 null. 이전 구조의 일기에는 질문 번호와 뜻을 채운다. */
+function toDiaryEntry(value: unknown): DiaryEntry | null {
+  if (!isRecord(value)) return null;
+  const { date, question, original, corrected, highlights, reasons, expressions } = value;
   if (
-    !data ||
-    !isString(data.date) ||
-    !isString(data.original) ||
-    !isString(data.corrected) ||
-    !Array.isArray(data.highlights) ||
-    !Array.isArray(data.reasons) ||
-    !Array.isArray(data.expressions)
+    !isString(date) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+    !isString(original) ||
+    !isString(corrected) ||
+    !Array.isArray(highlights) ||
+    !Array.isArray(reasons) ||
+    !Array.isArray(expressions)
   ) {
     return null;
   }
-  return data as DiaryEntry;
+
+  const text = isString(question) ? question : "";
+  const known = findQuestion(text);
+  const entry: DiaryEntry = {
+    date,
+    questionId: typeof value.questionId === "number" ? value.questionId : (known?.id ?? 0),
+    question: text,
+    questionKo: isString(value.questionKo) ? value.questionKo : (known?.ko ?? ""),
+    original,
+    corrected,
+    highlights: highlights.filter(isString),
+    reasons: reasons.filter(isString),
+    expressions: expressions.filter(
+      (item): item is DiaryEntry["expressions"][number] =>
+        isRecord(item) && isString(item.expression) && isString(item.meaning),
+    ),
+  };
+  if (value.rating === "up" || value.rating === "down") entry.rating = value.rating;
+  return entry;
+}
+
+export function parseDiary(raw: string | null): DiaryEntry | null {
+  return toDiaryEntry(parseJson(raw));
+}
+
+/** 손상된 항목은 건너뛰고 나머지를 읽는다. */
+export function parseDiaries(raw: string | null, legacyRaw: string | null = null): DiaryStore {
+  const data = parseJson(raw);
+  const store: DiaryStore = {};
+  if (isRecord(data)) {
+    for (const [key, value] of Object.entries(data)) {
+      const entry = toDiaryEntry(value);
+      if (entry?.date === key) store[key] = entry;
+    }
+  }
+  const legacy = parseDiary(legacyRaw);
+  if (legacy && !store[legacy.date]) store[legacy.date] = legacy;
+  return store;
+}
+
+/**
+ * 쓰기 전용. 읽지 못하는 항목도 그대로 두고 덮어쓰지 않는다.
+ * 전체가 깨졌으면 원본을 백업한 뒤 새로 시작한다.
+ */
+function readStoreForWrite(): Record<string, unknown> {
+  const raw = readRaw(DIARIES_KEY);
+  if (raw === null) return {};
+  const data = parseJson(raw);
+  if (isRecord(data)) return data;
+  try {
+    window.localStorage.setItem(`${DIARIES_KEY}:backup`, raw);
+  } catch {
+    // 백업할 공간이 없으면 이어지는 저장도 실패한다.
+  }
+  return {};
+}
+
+export function saveDiary(entry: DiaryEntry): boolean {
+  return writeJson(DIARIES_KEY, { ...readStoreForWrite(), [entry.date]: entry });
+}
+
+/** rating이 없으면 저장한 평가를 지운다. */
+export function saveRating(date: string, rating: Rating | undefined): boolean {
+  const store = readStoreForWrite();
+  const current = store[date];
+  if (!isRecord(current)) return false;
+  const next = { ...current };
+  if (rating) next.rating = rating;
+  else delete next.rating;
+  return writeJson(DIARIES_KEY, { ...store, [date]: next });
+}
+
+/** 이전 키의 일기를 날짜별 구조로 옮긴다. 저장에 성공한 뒤에만 이전 키를 지운다. */
+export function migrateLegacyDiary(): void {
+  const legacy = parseDiary(readRaw(LEGACY_DIARY_KEY));
+  if (!legacy) return;
+  const store = readStoreForWrite();
+  if (!toDiaryEntry(store[legacy.date]) && !saveDiary(legacy)) return;
+  try {
+    window.localStorage.removeItem(LEGACY_DIARY_KEY);
+  } catch {
+    return;
+  }
+  notify();
 }
 
 export function parseSaved(raw: string | null): SavedExpression[] {

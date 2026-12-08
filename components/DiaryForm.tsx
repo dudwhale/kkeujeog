@@ -1,19 +1,42 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { requestCorrection, type FailureReason } from "@/lib/api-client";
+import { useEffect, useRef, useState } from "react";
+import { requestCorrection, type ErrorType } from "@/lib/api-client";
 import { MAX_INPUT_LENGTH } from "@/lib/constants";
 import { formatKoreanDate, toDateKey } from "@/lib/date";
 import { isSubmittable, toSingleLine } from "@/lib/input";
-import { getQuestion } from "@/lib/questions";
+import { detectInputLang, firstLetterLang } from "@/lib/input-lang";
+import { setNavLocked } from "@/lib/nav-lock";
+import { getDailyQuestions } from "@/lib/questions";
+import { track } from "@/lib/track";
 import type { DiaryEntry } from "@/lib/types";
 import { LoadingView } from "./LoadingView";
+import { QuestionCards } from "./QuestionCards";
 
-const FAILURE_MESSAGES: Record<FailureReason, string> = {
+const RETRY_MESSAGE = "첨삭하지 못했어요. 쓴 문장은 그대로 있으니 다시 시도해 주세요.";
+
+const FAILURE_MESSAGES: Record<ErrorType, string> = {
   rate_limited: "오늘은 여기까지 쓸 수 있어요",
   invalid_input: "1자에서 200자 사이로 적어 주세요. 문제가 계속되면 새로고침해 주세요.",
-  failed: "첨삭하지 못했어요. 쓴 문장은 그대로 있으니 다시 시도해 주세요.",
+  timeout: RETRY_MESSAGE,
+  network: RETRY_MESSAGE,
+  server: RETRY_MESSAGE,
 };
+
+// input_started는 페이지 로드당 1회이며, time_to_submit의 시작점이다.
+let inputStartedAt: number | null = null;
+
+function noteInput(value: string) {
+  if (inputStartedAt !== null) return;
+  const lang = firstLetterLang(value);
+  if (!lang) return;
+  inputStartedAt = Date.now();
+  track("input_started", { input_lang: lang });
+}
+
+function secondsSinceInputStart(): number | undefined {
+  return inputStartedAt === null ? undefined : Math.round((Date.now() - inputStartedAt) / 1000);
+}
 
 type Props = {
   today: string;
@@ -22,38 +45,53 @@ type Props = {
 
 export function DiaryForm({ today, onComplete }: Props) {
   const [text, setText] = useState("");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
-  const [failure, setFailure] = useState<{ reason: FailureReason; date: string } | null>(null);
+  const [failure, setFailure] = useState<{ type: ErrorType; date: string } | null>(null);
   const submitting = useRef(false);
   const composing = useRef(false);
 
-  const question = getQuestion(today);
+  const questions = getDailyQuestions(today);
+  const question = questions.find((item) => item.id === selectedId);
   // 날짜가 바뀌면 하루 제한 안내는 사라진다.
-  const reason =
-    failure && (failure.reason !== "rate_limited" || failure.date === today)
-      ? failure.reason
-      : null;
+  const errorType =
+    failure && (failure.type !== "rate_limited" || failure.date === today) ? failure.type : null;
+  const submittable = question !== undefined && isSubmittable(text);
+
+  useEffect(() => {
+    if (!loading) return;
+    setNavLocked(true);
+    return () => setNavLocked(false);
+  }, [loading]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (submitting.current || !isSubmittable(text)) return;
+    if (submitting.current || !question || !isSubmittable(text)) return;
     submitting.current = true;
     setLoading(true);
     setFailure(null);
 
     const original = text.trim();
+    track("entry_submitted", {
+      input_lang: detectInputLang(original) ?? undefined,
+      char_count: original.length,
+      time_to_submit: secondsSinceInputStart(),
+    });
     const result = await requestCorrection(question.en, original);
     submitting.current = false;
     setLoading(false);
 
     if (!result.ok) {
-      setFailure({ reason: result.reason, date: today });
+      setFailure({ type: result.errorType, date: today });
+      track("correction_failed", { error_type: result.errorType });
       return;
     }
     onComplete({
       ...result.correction,
       date: toDateKey(new Date()),
+      questionId: question.id,
       question: question.en,
+      questionKo: question.ko,
       original,
     });
   }
@@ -68,26 +106,22 @@ export function DiaryForm({ today, onComplete }: Props) {
         한국어로 써도 영어 일기가 됩니다
       </h1>
 
-      <section className="card-muted">
-        <p className="label">{formatKoreanDate(today)}의 질문</p>
-        <p className="text-lg font-semibold" lang="en">
-          {question.en}
-        </p>
-        <p className="hint">{question.ko}</p>
-      </section>
-
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <p className="label mb-0">{formatKoreanDate(today)}의 질문</p>
+        <QuestionCards questions={questions} selectedId={selectedId} onSelect={setSelectedId} />
+
         <div>
           <textarea
             className="field"
             rows={4}
             value={text}
             maxLength={MAX_INPUT_LENGTH}
-            aria-label="오늘의 질문에 대한 답"
+            aria-label="고른 질문에 대한 답"
             placeholder="예: 오늘 면접 준비하느라 피곤했어 / I was tired today"
             enterKeyHint="done"
             onChange={(event) => {
               const next = toSingleLine(event.target.value);
+              noteInput(next);
               // 한글 조합 중에 자르면 글자가 깨진다.
               setText(composing.current ? next : next.slice(0, MAX_INPUT_LENGTH));
             }}
@@ -107,15 +141,19 @@ export function DiaryForm({ today, onComplete }: Props) {
           </p>
         </div>
 
-        {reason && (
+        {errorType && (
           <p role="alert" className="card text-sm font-semibold">
-            {FAILURE_MESSAGES[reason]}
+            {FAILURE_MESSAGES[errorType]}
           </p>
         )}
 
-        {reason !== "rate_limited" && (
-          <button type="submit" className="btn-primary" disabled={!isSubmittable(text)}>
-            {reason === "failed" ? "다시 시도" : "첨삭받기"}
+        {!question && isSubmittable(text) && (
+          <p className="hint text-center">질문을 하나 고르면 첨삭받을 수 있어요.</p>
+        )}
+
+        {errorType !== "rate_limited" && (
+          <button type="submit" className="btn-primary" disabled={!submittable}>
+            {errorType && errorType !== "invalid_input" ? "다시 시도" : "첨삭받기"}
           </button>
         )}
 

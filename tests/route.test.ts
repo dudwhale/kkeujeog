@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/correct/route";
 import questions from "@/data/questions.json";
@@ -59,6 +60,11 @@ describe("POST /api/correct", () => {
   it("AI 오류는 429가 아니라 502", async () => {
     vi.mocked(correctDiary).mockRejectedValue(new Error("429 from upstream"));
     expect((await post(valid, "4.4.4.4")).status).toBe(502);
+  });
+
+  it("AI 시간 초과는 504", async () => {
+    vi.mocked(correctDiary).mockRejectedValue(new Anthropic.APIConnectionTimeoutError());
+    expect((await post(valid, "6.6.6.6")).status).toBe(504);
   });
 
   it("Vercel에서 저장소가 없으면 AI를 부르지 않는다", async () => {
