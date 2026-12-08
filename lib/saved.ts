@@ -43,7 +43,7 @@ export type SavedCard = {
   meaning: string;
   category: Category;
   date: string; // 가장 최근 예문의 날짜
-  examples: Pick<SavedExpression, "id" | "date" | "example">[];
+  examples: Pick<SavedExpression, "id" | "date" | "example" | "match">[];
 };
 
 const cardKey = (expression: string) => expression.trim().toLowerCase();
@@ -51,11 +51,12 @@ const cardKey = (expression: string) => expression.trim().toLowerCase();
 /** 최신 카드가 위로 온다. 저장 구조는 그대로 두고 화면에서만 합친다. */
 export function mergeSaved(saved: SavedExpression[]): SavedCard[] {
   const cards = new Map<string, SavedCard>();
-  for (const { id, date, example, expression, meaning, category } of sortByNewest(saved)) {
+  for (const { id, date, example, match, expression, meaning, category } of sortByNewest(saved)) {
     const key = cardKey(expression);
+    const item = { id, date, example, match };
     const card = cards.get(key);
-    if (card) card.examples.push({ id, date, example });
-    else cards.set(key, { key, expression, meaning, category, date, examples: [{ id, date, example }] });
+    if (card) card.examples.push(item);
+    else cards.set(key, { key, expression, meaning, category, date, examples: [item] });
   }
   return [...cards.values()];
 }
@@ -86,4 +87,22 @@ export function groupByMonth(cards: SavedCard[]): { month: string; cards: SavedC
 
 export function removeCard(saved: SavedExpression[], key: string): SavedExpression[] {
   return saved.filter((item) => cardKey(item.expression) !== key);
+}
+
+/** 되돌리기에 쓰도록, 지울 항목을 원래 위치와 함께 모은다. */
+export type RemovedItem = { item: SavedExpression; index: number };
+
+export function cardItems(saved: SavedExpression[], key: string): RemovedItem[] {
+  return saved
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => cardKey(item.expression) === key);
+}
+
+/** 지운 항목을 원래 자리에 넣는다. 그 사이 다시 저장한 항목은 건너뛴다. */
+export function restoreItems(saved: SavedExpression[], removed: RemovedItem[]): SavedExpression[] {
+  const next = [...saved];
+  for (const { item, index } of removed) {
+    if (!next.some((other) => other.id === item.id)) next.splice(index, 0, item);
+  }
+  return next;
 }

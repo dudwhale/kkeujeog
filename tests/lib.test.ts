@@ -8,11 +8,13 @@ import { isSubmittable, toSingleLine } from "@/lib/input";
 import { BASE_DATE, getDailyQuestions, getTomorrowQuestion } from "@/lib/questions";
 import {
   addExpressions,
+  cardItems,
   filterCards,
   groupByMonth,
   mergeSaved,
   removeCard,
   removeExpression,
+  restoreItems,
   sortByNewest,
 } from "@/lib/saved";
 import { parseDiary, parseSaved } from "@/lib/storage";
@@ -253,5 +255,12 @@ describe("표현 노트", () => {
 
   it("카드를 지우면 합친 항목이 모두 지워진다", () => {
     expect(removeCard(saved, "stay home").map((i) => i.expression)).toEqual(["doze off", "all day"]);
+  });
+
+  it("되돌리면 원래 순서로 살아나고, 두 번 넣지 않는다", () => {
+    const removed = cardItems(saved, "stay home");
+    const restored = restoreItems(removeCard(saved, "stay home"), removed);
+    expect(restored).toEqual(saved);
+    expect(restoreItems(restored, removed)).toEqual(saved);
   });
 });

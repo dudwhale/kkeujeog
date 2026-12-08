@@ -1,27 +1,36 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatMonth } from "@/lib/calendar";
 import { CATEGORIES, categoryLabel, type Category } from "@/lib/category";
 import { formatKoreanDate } from "@/lib/date";
+import { expressionHighlights } from "@/lib/highlight";
 import { useStoredValue } from "@/lib/hooks";
-import { filterCards, groupByMonth, mergeSaved, removeCard, type SavedCard } from "@/lib/saved";
+import {
+  cardItems,
+  filterCards,
+  groupByMonth,
+  mergeSaved,
+  removeCard,
+  restoreItems,
+  type RemovedItem,
+  type SavedCard,
+} from "@/lib/saved";
 import { parseSaved, readRaw, SAVED_KEY, writeJson } from "@/lib/storage";
 import { track } from "@/lib/track";
+import { HighlightedText } from "./HighlightedText";
 
 const CHIPS: { value: Category | null; label: string }[] = [
   { value: null, label: "전체" },
   ...CATEGORIES,
 ];
 
-function remove(card: SavedCard) {
-  const count = card.examples.length;
-  const question = `"${card.expression}" 카드를 지우면 예문 ${count}개가 모두 지워져요. 지울까요?`;
-  if (count > 1 && !window.confirm(question)) return;
-  writeJson(SAVED_KEY, removeCard(parseSaved(readRaw(SAVED_KEY)), card.key));
-}
+const UNDO_MS = 5000;
 
-function Card({ card }: { card: SavedCard }) {
+type Deleted = { expression: string; items: RemovedItem[] };
+
+function Card({ card, onDelete }: { card: SavedCard; onDelete: () => void }) {
   return (
     <li className="card">
       <div className="flex items-start justify-between gap-3">
@@ -34,18 +43,23 @@ function Card({ card }: { card: SavedCard }) {
         </div>
         <button
           type="button"
-          className="link shrink-0"
+          className="btn-icon -mt-2 -mr-2 shrink-0 text-fg-muted"
           aria-label={`${card.expression} 삭제`}
-          onClick={() => remove(card)}
+          onClick={onDelete}
         >
-          삭제
+          <Trash2 aria-hidden className="size-4" />
         </button>
       </div>
       <ul className="mt-3 flex flex-col gap-2 border-t border-line pt-3">
         {card.examples.map((item) => (
           <li key={item.id}>
             <p className="text-sm" lang="en">
-              {item.example}
+              <HighlightedText
+                text={item.example}
+                highlights={expressionHighlights(item.example, [
+                  { expression: card.expression, match: item.match },
+                ])}
+              />
             </p>
             <p className="text-xs text-fg-muted">{formatKoreanDate(item.date)}</p>
           </li>
@@ -63,6 +77,27 @@ export function SavedList() {
   const groups = groupByMonth(filterCards(cards, query, category));
   const viewed = useRef(false);
   const searched = useRef(false);
+  const [deleted, setDeleted] = useState<Deleted | null>(null);
+
+  // 되돌리기는 5초 동안만 보인다. 다시 지우면 시간을 새로 잰다.
+  useEffect(() => {
+    if (!deleted) return;
+    const timer = window.setTimeout(() => setDeleted(null), UNDO_MS);
+    return () => window.clearTimeout(timer);
+  }, [deleted]);
+
+  function remove(card: SavedCard) {
+    const current = parseSaved(readRaw(SAVED_KEY));
+    const items = cardItems(current, card.key);
+    if (!writeJson(SAVED_KEY, removeCard(current, card.key))) return;
+    setDeleted({ expression: card.expression, items });
+  }
+
+  function undo() {
+    if (!deleted) return;
+    const current = parseSaved(readRaw(SAVED_KEY));
+    if (writeJson(SAVED_KEY, restoreItems(current, deleted.items))) setDeleted(null);
+  }
 
   useEffect(() => {
     if (viewed.current) return;
@@ -107,7 +142,7 @@ export function SavedList() {
             placeholder="표현이나 뜻 검색"
             onChange={(event) => search(event.target.value)}
           />
-          <div className="flex flex-wrap gap-2" role="group" aria-label="주제">
+          <div className="chip-row" role="group" aria-label="주제">
             {CHIPS.map((chip) => (
               <button
                 key={chip.label}
@@ -134,11 +169,22 @@ export function SavedList() {
           <h2 className="label mb-0">{formatMonth(group.month)}</h2>
           <ul className="flex flex-col gap-3">
             {group.cards.map((card) => (
-              <Card key={card.key} card={card} />
+              <Card key={card.key} card={card} onDelete={() => remove(card)} />
             ))}
           </ul>
         </section>
       ))}
+
+      <div role="status">
+        {deleted && (
+          <div className="toast">
+            <p className="min-w-0 truncate">“{deleted.expression}” 표현을 지웠어요</p>
+            <button type="button" className="link shrink-0 font-bold" onClick={undo}>
+              되돌리기
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

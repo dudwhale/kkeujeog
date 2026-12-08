@@ -196,8 +196,13 @@
     @apply flex min-h-12 w-full items-center justify-center rounded-box border border-line px-4 text-base font-semibold;
   }
 
+  /* 한 줄로 두고 넘치면 가로로 스크롤한다. 여백은 포커스 테두리가 잘리지 않게 둔다. */
+  .chip-row {
+    @apply -m-1 flex gap-2 overflow-x-auto p-1;
+  }
+
   .chip {
-    @apply min-h-11 rounded-full border border-line px-4 text-sm;
+    @apply min-h-11 shrink-0 rounded-full border border-line px-4 text-sm whitespace-nowrap;
   }
 
   .chip[aria-pressed="true"] {
@@ -284,6 +289,16 @@
     @apply inline-flex min-h-11 items-center text-sm underline underline-offset-4;
   }
 
+  /* 화면 아래 알림. 하단 탭 바 위에 띄운다. */
+  .toast {
+    @apply fixed inset-x-4 z-20 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-box bg-fg px-4 text-sm text-bg;
+    bottom: calc(var(--token-tabbar-height) + env(safe-area-inset-bottom) + var(--token-space) * 3);
+  }
+
+  .toast :focus-visible {
+    outline-color: var(--token-color-bg);
+  }
+
   .mark {
     @apply bg-highlight text-fg;
     box-decoration-break: clone;
@@ -309,6 +324,10 @@
   .page {
     max-width: var(--layout-content-max);
     margin-inline: 0;
+  }
+
+  .toast {
+    bottom: calc(var(--token-space) * 6);
   }
 
   .page.page-wide {
