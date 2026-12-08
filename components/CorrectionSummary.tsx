@@ -1,3 +1,4 @@
+import { expressionHighlights } from "@/lib/highlight";
 import type { DiaryEntry } from "@/lib/types";
 import { HighlightedText } from "./HighlightedText";
 
@@ -23,7 +24,10 @@ export function CorrectionSummary({ entry }: { entry: DiaryEntry }) {
         <section className="card border-fg">
           <h2 className="label">고친 문장</h2>
           <p className="text-lg leading-relaxed" lang="en">
-            <HighlightedText text={entry.corrected} highlights={entry.highlights} />
+            <HighlightedText
+              text={entry.corrected}
+              highlights={expressionHighlights(entry.corrected, entry.expressions)}
+            />
           </p>
         </section>
       </div>

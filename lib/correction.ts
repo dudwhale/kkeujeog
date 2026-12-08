@@ -1,5 +1,6 @@
 import { toCategory } from "./category";
 import { MAX_EXPRESSIONS, MAX_REASONS } from "./constants";
+import { expressionHighlights, findInText } from "./highlight";
 import type { Correction, Expression } from "./types";
 
 export const NOTHING_TO_FIX = "고칠 곳이 없어요";
@@ -41,20 +42,24 @@ export function normalizeCorrection(raw: unknown, original: string): Correction 
     const meaning = oneLine(record.meaning);
     if (!expression || !meaning || !isUsefulExpression(expression)) continue;
     if (expressions.some((saved) => saved.expression === expression)) continue;
-    expressions.push({ expression, meaning, category: toCategory(record.category) });
+    expressions.push({
+      expression,
+      meaning,
+      category: toCategory(record.category),
+      match: findInText(corrected, oneLine(record.match)), // 문장에 없으면 버린다.
+    });
     if (expressions.length === MAX_EXPRESSIONS) break;
   }
 
+  // 강조는 모델이 아니라 남은 표현의 위치로 정한다.
+  const highlights = expressionHighlights(corrected, expressions);
+
   if (corrected === oneLine(original)) {
-    return { corrected, highlights: [], reasons: [NOTHING_TO_FIX], expressions };
+    return { corrected, highlights, reasons: [NOTHING_TO_FIX], expressions };
   }
 
   const reasons = toList(data.reasons).map(oneLine).filter(Boolean).slice(0, MAX_REASONS);
   if (reasons.length === 0) return null;
 
-  const highlights = toList(data.highlights)
-    .map(oneLine)
-    .filter((highlight) => highlight && corrected.includes(highlight));
-
-  return { corrected, highlights: [...new Set(highlights)], reasons, expressions };
+  return { corrected, highlights, reasons, expressions };
 }

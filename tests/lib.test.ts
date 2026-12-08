@@ -3,7 +3,7 @@ import questions from "@/data/questions.json";
 import { isUsefulExpression, NOTHING_TO_FIX, normalizeCorrection } from "@/lib/correction";
 import { toCategory } from "@/lib/category";
 import { addDays, formatKoreanDate, toDateKey, toKstDateKey } from "@/lib/date";
-import { splitByHighlights } from "@/lib/highlight";
+import { expressionHighlights, splitByHighlights } from "@/lib/highlight";
 import { isSubmittable, toSingleLine } from "@/lib/input";
 import { BASE_DATE, getDailyQuestions, getTomorrowQuestion } from "@/lib/questions";
 import {
@@ -19,9 +19,11 @@ import type { DiaryEntry } from "@/lib/types";
 
 const raw = {
   corrected: "Talking with my friend cheered me up.",
-  highlights: ["cheered me up", "없는 말"],
+  highlights: ["my friend"], // 모델이 보내도 쓰지 않는다.
   reasons: ["하나", "둘", "셋", "넷"],
-  expressions: [{ expression: "cheer someone up", meaning: "기분을 좋게 하다" }],
+  expressions: [
+    { expression: "cheer someone up", match: "cheered me up", meaning: "기분을 좋게 하다" },
+  ],
 };
 
 const entry: DiaryEntry = {
@@ -84,15 +86,15 @@ describe("입력", () => {
 });
 
 describe("첨삭 응답 정리", () => {
-  it("이유는 3개까지, 문장에 없는 강조는 버린다", () => {
+  it("이유는 3개까지, 강조는 표현이 쓰인 곳만", () => {
     const result = normalizeCorrection(raw, "친구");
     expect(result?.reasons).toEqual(["하나", "둘", "셋"]);
     expect(result?.highlights).toEqual(["cheered me up"]);
   });
 
-  it("고친 곳이 없으면 강조 없이 안내한다", () => {
+  it("고친 곳이 없어도 표현은 강조하고 안내한다", () => {
     const result = normalizeCorrection(raw, raw.corrected);
-    expect(result?.highlights).toEqual([]);
+    expect(result?.highlights).toEqual(["cheered me up"]);
     expect(result?.reasons).toEqual([NOTHING_TO_FIX]);
   });
 
@@ -101,6 +103,22 @@ describe("첨삭 응답 정리", () => {
     expect(normalizeCorrection({ ...raw, expressions: [] }, "친구")?.expressions).toEqual([]);
     expect(normalizeCorrection({ ...raw, reasons: [] }, "친구")).toBeNull();
     expect(normalizeCorrection(null, "친구")).toBeNull();
+  });
+
+  it("문장에 없는 match와 걸러 낸 표현은 강조하지 않는다", () => {
+    const result = normalizeCorrection(
+      {
+        ...raw,
+        expressions: [
+          { expression: "so", match: "Talking", meaning: "그래서" },
+          { expression: "talk with", match: "talked with", meaning: "~와 이야기하다" },
+        ],
+      },
+      "친구",
+    );
+    expect(result?.highlights).toEqual([]);
+    expect(result?.expressions).toHaveLength(1);
+    expect(result?.expressions[0].match).toBeUndefined();
   });
 });
 
@@ -116,6 +134,19 @@ describe("형광펜", () => {
       { text: "a", marked: true },
       { text: " cat", marked: false },
     ]);
+  });
+
+  it("표현 구간은 대소문자를 무시하고 최대 3개, match가 없으면 글자 그대로 찾는다", () => {
+    const text = "Stay home and doze off all day long.";
+    expect(
+      expressionHighlights(text, [
+        { expression: "stay home" },
+        { expression: "doze off", match: "doze off" },
+        { expression: "cheer someone up" },
+        { expression: "all day" },
+        { expression: "day long" },
+      ]),
+    ).toEqual(["Stay home", "doze off", "all day"]);
   });
 
   it("겹치는 구간이 있어도 원문이 유지된다", () => {

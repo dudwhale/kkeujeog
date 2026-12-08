@@ -1,7 +1,7 @@
 import { toCategory } from "./category";
 import { isMood } from "./mood";
 import { findQuestion } from "./questions";
-import type { DiaryEntry, DiaryStore, Rating, SavedExpression } from "./types";
+import type { DiaryEntry, DiaryStore, Expression, Rating, SavedExpression } from "./types";
 
 export const DIARIES_KEY = "kkeujeok:diaries";
 /** 일기를 1건만 저장하던 이전 키 */
@@ -56,6 +56,15 @@ const isString = (value: unknown): value is string => typeof value === "string";
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+/** 이전 데이터에는 category와 match가 없다. */
+function withDefaults<T extends Expression>(item: T): T {
+  return {
+    ...item,
+    category: toCategory(item.category),
+    match: isString(item.match) ? item.match : undefined,
+  };
+}
+
 /** 쓸 수 없는 값이면 null. 이전 구조의 일기에는 질문 번호와 뜻을 채운다. */
 function toDiaryEntry(value: unknown): DiaryEntry | null {
   if (!isRecord(value)) return null;
@@ -88,7 +97,7 @@ function toDiaryEntry(value: unknown): DiaryEntry | null {
         (item): item is DiaryEntry["expressions"][number] =>
           isRecord(item) && isString(item.expression) && isString(item.meaning),
       )
-      .map((item) => ({ ...item, category: toCategory(item.category) })), // 이전 일기에는 없다.
+      .map(withDefaults),
     mood: isMood(value.mood) ? value.mood : null, // 이전 일기에는 없다.
   };
   if (value.rating === "up" || value.rating === "down") entry.rating = value.rating;
@@ -169,5 +178,5 @@ export function parseSaved(raw: string | null): SavedExpression[] {
         !!item &&
         [item.id, item.date, item.expression, item.meaning, item.example].every(isString),
     )
-    .map((item) => ({ ...item, category: toCategory(item.category) }));
+    .map(withDefaults);
 }

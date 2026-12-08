@@ -1,3 +1,6 @@
+import { MAX_EXPRESSIONS } from "./constants";
+import type { Expression } from "./types";
+
 export type Segment = { text: string; marked: boolean };
 
 const WORD_CHAR = /[A-Za-z0-9]/;
@@ -15,6 +18,27 @@ function findWhole(text: string, target: string): number {
     from = start + 1;
   }
   return -1;
+}
+
+/** 문장에서 대소문자를 무시하고 찾아, 문장에 적힌 그대로 돌려준다. */
+export function findInText(text: string, target: string): string | undefined {
+  if (!target) return undefined;
+  const start = findWhole(text.toLowerCase(), target.toLowerCase());
+  return start === -1 ? undefined : text.slice(start, start + target.length);
+}
+
+/**
+ * 형광펜을 칠할 구간: 핵심 표현이 쓰인 곳만, 최대 3개.
+ * match가 없는 이전 데이터는 표현이 글자 그대로 있을 때만 찾는다.
+ */
+export function expressionHighlights(
+  text: string,
+  expressions: Pick<Expression, "expression" | "match">[],
+): string[] {
+  const found = expressions
+    .map(({ expression, match }) => findInText(text, match ?? expression))
+    .filter((part) => part !== undefined);
+  return [...new Set(found)].slice(0, MAX_EXPRESSIONS);
 }
 
 export function splitByHighlights(text: string, highlights: string[]): Segment[] {

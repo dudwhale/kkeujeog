@@ -11,7 +11,12 @@ export type Question = {
   example: string;
 };
 
-export type Expression = { expression: string; meaning: string; category: Category };
+export type Expression = {
+  expression: string;
+  meaning: string;
+  category: Category;
+  match?: string; // 고친 문장에서 표현이 쓰인 구간. 이전 데이터에는 없다.
+};
 
 export type Correction = {
   corrected: string;
