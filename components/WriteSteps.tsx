@@ -32,7 +32,7 @@ export function DoneStep({ date }: { date: string }) {
   return (
     <>
       <h1 className="text-xl font-bold">오늘 끄적 완료</h1>
-      <TomorrowCard today={date} />
+      <TomorrowCard today={date} location="done" />
       <Link href={`/?date=${date}`} className="btn-primary">
         캘린더에서 보기
       </Link>
@@ -53,7 +53,7 @@ export function AlreadyWritten({ entry }: { entry: DiaryEntry }) {
       )}
       <CorrectionSummary entry={entry} />
       {entry.expressions.length > 0 && <ExpressionPicker key={entry.date} entry={entry} />}
-      <TomorrowCard today={entry.date} compact />
+      <TomorrowCard today={entry.date} location="today_view" compact />
     </>
   );
 }

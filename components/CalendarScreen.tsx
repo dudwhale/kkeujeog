@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { formatMonth, monthCells, shiftMonth } from "@/lib/calendar";
+import { formatMonth, monthCells, monthSummary, shiftMonth } from "@/lib/calendar";
 import { dayNumber, formatKoreanDate } from "@/lib/date";
 import { useDiaries, useToday } from "@/lib/hooks";
 import { moodLabel } from "@/lib/mood";
@@ -12,6 +12,7 @@ import { AppHeader } from "./AppHeader";
 import { EntryDetail } from "./EntryDetail";
 import { MoodIcon } from "./MoodIcon";
 import { TodayCard } from "./TodayCard";
+import { TomorrowCard } from "./TomorrowCard";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -56,7 +57,7 @@ export function CalendarScreen() {
 
   const month = shiftMonth(today.slice(0, 7), offset);
   const cells = monthCells(month);
-  const hasEntry = cells.some((date) => date !== null && diaries[date]);
+  const writtenDays = cells.filter((date) => date !== null && diaries[date]).length;
   const entry = selected ? diaries[selected] : undefined;
 
   function move(delta: number) {
@@ -75,7 +76,8 @@ export function CalendarScreen() {
   return (
     <div className="page page-wide">
       <AppHeader />
-      <TodayCard today={today} written={diaries[today] !== undefined} />
+      <TodayCard written={diaries[today] !== undefined} />
+      {diaries[today] && <TomorrowCard today={today} location="home" />}
 
       <h1 className="sr-only">홈</h1>
 
@@ -99,12 +101,15 @@ export function CalendarScreen() {
             </button>
           </div>
 
-          <div className="grid grid-cols-7 gap-y-1 text-center">
+          <div className="mb-1 grid grid-cols-7 text-center">
             {WEEKDAYS.map((day) => (
               <span key={day} className="hint">
                 {day}
               </span>
             ))}
+          </div>
+
+          <div className="grid grid-cols-7 gap-y-1 text-center">
             {cells.map((date, index) => {
               if (date === null) return <span key={`blank-${index}`} />;
               const day = Number(date.slice(8));
@@ -145,7 +150,13 @@ export function CalendarScreen() {
             })}
           </div>
 
-          {!hasEntry && <p className="card-muted text-sm">이 달에는 아직 일기가 없어요.</p>}
+          {writtenDays > 0 ? (
+            <p className="text-center text-sm font-semibold">
+              {monthSummary(month, today.slice(0, 7), writtenDays)}
+            </p>
+          ) : (
+            <p className="card-muted text-sm">이 달에는 아직 일기가 없어요.</p>
+          )}
           <p className="text-center text-xs text-fg-muted">이 기기에만 저장돼요</p>
         </section>
 
@@ -154,7 +165,9 @@ export function CalendarScreen() {
             <EntryDetail entry={entry} />
           </div>
         ) : (
-          <p className="card-muted hidden text-sm lg:block">날짜를 누르면 그날의 일기가 보여요</p>
+          writtenDays > 0 && (
+            <p className="card-muted text-sm">날짜를 누르면 그날의 일기가 보여요</p>
+          )
         )}
       </div>
     </div>

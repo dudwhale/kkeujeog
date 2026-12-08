@@ -8,10 +8,12 @@ import type { QuestionType, Rating } from "./types";
 
 export const FIRST_VISIT_KEY = "kkeujeok:firstVisit";
 
+export type PreviewLocation = "home" | "done" | "today_view";
+
 /** 속성이 없는 이벤트는 undefined */
 type Events = {
   landing_viewed: undefined;
-  write_cta_clicked: { source: "home_card" };
+  write_cta_clicked: { source: "home_card"; state: "not_written" | "written" };
   question_viewed: undefined;
   example_toggled: { question_id: number };
   question_selected: { question_id: number; question_type: QuestionType; position: number };
@@ -24,7 +26,7 @@ type Events = {
   expressions_viewed: undefined;
   expressions_skipped: undefined;
   expression_saved: { saved_count: number; deselected_count: number };
-  tomorrow_preview_viewed: undefined;
+  tomorrow_preview_viewed: { location: PreviewLocation };
   calendar_viewed: undefined;
   entry_detail_viewed: { days_ago: number };
   saved_list_viewed: undefined;
@@ -63,11 +65,21 @@ export function track<Name extends keyof Events>(name: Name, ...[properties]: Ar
   });
 }
 
-const sent = new Set<keyof Events>();
+const sent = new Set<string>();
+
+/** 페이지 로드당 key별로 1회만 보낸다. */
+export function trackOncePer<Name extends keyof Events>(
+  key: string,
+  name: Name,
+  ...args: Args<Name>
+): void {
+  const id = `${name}:${key}`;
+  if (sent.has(id)) return;
+  sent.add(id);
+  track(name, ...args);
+}
 
 /** 페이지 로드당 1회만 보낸다. */
 export function trackOnce<Name extends keyof Events>(name: Name, ...args: Args<Name>): void {
-  if (sent.has(name)) return;
-  sent.add(name);
-  track(name, ...args);
+  trackOncePer("", name, ...args);
 }

@@ -24,3 +24,9 @@ export function formatMonth(month: string): string {
   const [year, value] = toParts(month);
   return `${year}년 ${value}월`;
 }
+
+/** 달력 아래 요약. 이번 달이 아니면 보고 있는 달을 말한다. */
+export function monthSummary(month: string, currentMonth: string, days: number): string {
+  const when = month === currentMonth ? "이번 달" : `${Number(month.slice(5))}월에`;
+  return `${when} ${days}일 끄적였어요`;
+}

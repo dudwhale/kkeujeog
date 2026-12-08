@@ -3,9 +3,11 @@
 import { useEffect, useRef } from "react";
 import { addDays, formatKoreanDate } from "@/lib/date";
 import { getTomorrowQuestion } from "@/lib/questions";
-import { trackOnce } from "@/lib/track";
+import { trackOncePer, type PreviewLocation } from "@/lib/track";
 
-export function TomorrowCard({ today, compact }: { today: string; compact?: boolean }) {
+type Props = { today: string; location: PreviewLocation; compact?: boolean };
+
+export function TomorrowCard({ today, location, compact }: Props) {
   const question = getTomorrowQuestion(today);
   const ref = useRef<HTMLElement>(null);
 
@@ -15,14 +17,14 @@ export function TomorrowCard({ today, compact }: { today: string; compact?: bool
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((item) => item.isIntersecting)) return;
-        trackOnce("tomorrow_preview_viewed");
+        trackOncePer(location, "tomorrow_preview_viewed", { location });
         observer.disconnect();
       },
       { threshold: 0.5 },
     );
     observer.observe(ref.current);
     return () => observer.disconnect();
-  }, []);
+  }, [location]);
 
   return (
     <section ref={ref} className={compact ? "card-muted text-sm" : "card-muted"}>
