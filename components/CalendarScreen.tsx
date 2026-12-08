@@ -24,6 +24,8 @@ export function CalendarScreen() {
   const [selected, setSelected] = useState(requested);
   const viewed = useRef(false);
   const requestedViewed = useRef(false);
+  const detail = useRef<HTMLDivElement>(null);
+  const [scrollRequest, setScrollRequest] = useState(0); // 날짜를 누를 때마다 늘어난다.
 
   useEffect(() => {
     if (viewed.current) return;
@@ -36,6 +38,13 @@ export function CalendarScreen() {
     requestedViewed.current = true;
     track("entry_detail_viewed", { days_ago: dayNumber(today) - dayNumber(requested) });
   }, [requested, today, diaries]);
+
+  // 1023px 이하에서는 상세가 달력 아래에 있으므로 그 위치로 옮긴다.
+  useEffect(() => {
+    if (scrollRequest === 0 || window.matchMedia("(min-width: 1024px)").matches) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    detail.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }, [scrollRequest]);
 
   if (today === null || diaries === undefined) {
     return (
@@ -56,7 +65,9 @@ export function CalendarScreen() {
   }
 
   function open(date: string) {
-    if (date === selected || today === null) return;
+    if (today === null) return;
+    setScrollRequest((count) => count + 1);
+    if (date === selected) return;
     setSelected(date);
     track("entry_detail_viewed", { days_ago: dayNumber(today) - dayNumber(date) });
   }
@@ -66,10 +77,7 @@ export function CalendarScreen() {
       <AppHeader />
       <TodayCard today={today} written={diaries[today] !== undefined} />
 
-      <header>
-        <h1 className="text-xl font-bold">캘린더</h1>
-        <p className="hint">이 기기에만 저장돼요</p>
-      </header>
+      <h1 className="sr-only">홈</h1>
 
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
         <section className="flex flex-col gap-3">
@@ -91,7 +99,7 @@ export function CalendarScreen() {
             </button>
           </div>
 
-          <div className="grid grid-cols-7 text-center">
+          <div className="grid grid-cols-7 gap-y-1 text-center">
             {WEEKDAYS.map((day) => (
               <span key={day} className="hint">
                 {day}
@@ -100,12 +108,14 @@ export function CalendarScreen() {
             {cells.map((date, index) => {
               if (date === null) return <span key={`blank-${index}`} />;
               const day = Number(date.slice(8));
-              const todayClass = date === today ? " day-today" : "";
+              const todayClass = date === today ? "day-today" : undefined;
               const written = diaries[date];
               if (!written) {
                 return (
                   <span key={date} className="day">
-                    <span className={`day-number${todayClass}`}>{day}</span>
+                    <span className="day-number">
+                      <span className={todayClass}>{day}</span>
+                    </span>
                   </span>
                 );
               }
@@ -120,22 +130,29 @@ export function CalendarScreen() {
                   aria-pressed={date === selected}
                   onClick={() => open(date)}
                 >
-                  <span className={`day-number${todayClass}`}>{day}</span>
-                  {written.mood ? (
-                    <MoodIcon mood={written.mood} className="size-5" />
-                  ) : (
-                    <span className="day-dot" aria-hidden />
-                  )}
+                  <span className="day-number">
+                    <span className={todayClass}>{day}</span>
+                  </span>
+                  <span className="day-mark">
+                    {written.mood ? (
+                      <MoodIcon mood={written.mood} className="size-5" />
+                    ) : (
+                      <span className="day-dot" aria-hidden />
+                    )}
+                  </span>
                 </button>
               );
             })}
           </div>
 
           {!hasEntry && <p className="card-muted text-sm">이 달에는 아직 일기가 없어요.</p>}
+          <p className="text-center text-xs text-fg-muted">이 기기에만 저장돼요</p>
         </section>
 
         {entry ? (
-          <EntryDetail entry={entry} />
+          <div ref={detail} className="scroll-mt-4">
+            <EntryDetail entry={entry} />
+          </div>
         ) : (
           <p className="card-muted hidden text-sm lg:block">날짜를 누르면 그날의 일기가 보여요</p>
         )}
