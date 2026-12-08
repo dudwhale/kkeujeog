@@ -9,10 +9,11 @@ import type { DiaryEntry } from "@/lib/types";
 
 type Props = {
   entry: DiaryEntry;
-  onDone: () => void; // 저장했거나 건너뛴 뒤 완료 화면으로
+  /** 있으면 2단계 화면이고, 저장했거나 건너뛴 뒤 부른다. 없으면 오늘 일기 보기 */
+  onDone?: () => void;
 };
 
-/** 2단계: 핵심 표현 저장 */
+/** 핵심 표현 저장 */
 export function ExpressionPicker({ entry, onDone }: Props) {
   const saved = parseSaved(useStoredValue(SAVED_KEY) ?? null);
   const savedIds = new Set(saved.map((item) => item.id));
@@ -22,11 +23,13 @@ export function ExpressionPicker({ entry, onDone }: Props) {
 
   const isStored = (expression: string) => savedIds.has(savedId(entry.date, expression));
   const alreadySaved = entry.expressions.some(({ expression }) => isStored(expression));
-  const selected = new Set(
-    entry.expressions
-      .map(({ expression }) => expression)
-      .filter((expression) => !deselected.has(expression)),
-  );
+  const unsaved = entry.expressions
+    .map(({ expression }) => expression)
+    .filter((expression) => !isStored(expression));
+  const selected = new Set(unsaved.filter((expression) => !deselected.has(expression)));
+  const inStep = onDone !== undefined;
+  // 2단계에서는 한 번 저장하면 끝이고, 오늘 일기 보기에서는 남은 표현을 더 저장할 수 있다.
+  const locked = inStep ? alreadySaved : unsaved.length === 0;
 
   function toggle(expression: string) {
     const next = new Set(deselected);
@@ -44,20 +47,26 @@ export function ExpressionPicker({ entry, onDone }: Props) {
     if (!ok) return;
     track("expression_saved", {
       saved_count: next.length - current.length,
-      deselected_count: entry.expressions.length - selected.size,
+      deselected_count: unsaved.length - selected.size,
     });
-    onDone();
+    onDone?.();
   }
 
   function leave() {
     if (!alreadySaved) track("expressions_skipped");
-    onDone();
+    onDone?.();
   }
 
   return (
     <section className="flex flex-col gap-3">
-      <h1 className="text-xl font-bold">핵심 표현 챙기기</h1>
-      <p className="hint">고른 표현은 표현 노트에 담겨요.</p>
+      {inStep ? (
+        <>
+          <h1 className="text-xl font-bold">핵심 표현 챙기기</h1>
+          <p className="hint">고른 표현은 표현 노트에 담겨요.</p>
+        </>
+      ) : (
+        <h2 className="label mb-0">핵심 표현</h2>
+      )}
       <ul className="flex flex-col gap-2">
         {entry.expressions.map(({ expression, meaning }) => (
           <li key={expression}>
@@ -65,8 +74,8 @@ export function ExpressionPicker({ entry, onDone }: Props) {
               <input
                 type="checkbox"
                 className="mt-1 size-5 shrink-0"
-                checked={alreadySaved ? isStored(expression) : selected.has(expression)}
-                disabled={alreadySaved}
+                checked={isStored(expression) || (!locked && selected.has(expression))}
+                disabled={locked || isStored(expression)}
                 onChange={() => toggle(expression)}
               />
               <span>
@@ -75,6 +84,9 @@ export function ExpressionPicker({ entry, onDone }: Props) {
                 </span>
                 <span className="hint block">{meaning}</span>
               </span>
+              {!inStep && isStored(expression) && (
+                <span className="hint ml-auto shrink-0">저장됨</span>
+              )}
             </label>
           </li>
         ))}
@@ -89,14 +101,16 @@ export function ExpressionPicker({ entry, onDone }: Props) {
       <button
         type="button"
         className="btn-primary"
-        disabled={alreadySaved || selected.size === 0}
+        disabled={locked || selected.size === 0}
         onClick={save}
       >
-        {alreadySaved ? "저장됨" : "저장"}
+        {locked ? "저장됨" : "저장"}
       </button>
-      <button type="button" className="btn-secondary" onClick={leave}>
-        {alreadySaved ? "다음" : "건너뛰기"}
-      </button>
+      {inStep && (
+        <button type="button" className="btn-secondary" onClick={leave}>
+          {alreadySaved ? "다음" : "건너뛰기"}
+        </button>
+      )}
     </section>
   );
 }

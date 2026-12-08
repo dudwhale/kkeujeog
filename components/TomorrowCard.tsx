@@ -5,7 +5,7 @@ import { addDays, formatKoreanDate } from "@/lib/date";
 import { getTomorrowQuestion } from "@/lib/questions";
 import { trackOnce } from "@/lib/track";
 
-export function TomorrowCard({ today }: { today: string }) {
+export function TomorrowCard({ today, compact }: { today: string; compact?: boolean }) {
   const question = getTomorrowQuestion(today);
   const ref = useRef<HTMLElement>(null);
 
@@ -25,7 +25,7 @@ export function TomorrowCard({ today }: { today: string }) {
   }, []);
 
   return (
-    <section ref={ref} className="card-muted">
+    <section ref={ref} className={compact ? "card-muted text-sm" : "card-muted"}>
       <h2 className="label">내일의 질문 · {formatKoreanDate(addDays(today, 1))}</h2>
       <p className="font-semibold" lang="en">
         {question.en}

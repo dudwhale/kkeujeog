@@ -79,7 +79,7 @@ export function WriteScreen() {
     setSaveFailed(!saveRating(date, rating));
   }
 
-  function renderBody(today: string, written: boolean) {
+  function renderBody(today: string, todayEntry: DiaryEntry | undefined) {
     if (flow && step === "result") {
       return (
         <ResultStep
@@ -94,12 +94,12 @@ export function WriteScreen() {
       return <ExpressionPicker entry={flow.entry} onDone={() => showStep("done")} />;
     }
     if (flow && step === "done") return <DoneStep date={flow.entry.date} />;
-    if (written) return <AlreadyWritten date={today} />;
+    if (todayEntry) return <AlreadyWritten entry={todayEntry} />;
     return <DiaryForm today={today} onComplete={handleComplete} />;
   }
 
   // 저장에 실패해도 방금 쓴 날은 작성한 것으로 본다.
-  const written = diaries[today] !== undefined || flow?.entry.date === today;
+  const todayEntry = diaries[today] ?? (flow?.entry.date === today ? flow.entry : undefined);
 
   return (
     <div className="page">
@@ -110,7 +110,7 @@ export function WriteScreen() {
           설정을 확인해 주세요.
         </p>
       )}
-      {renderBody(today, written)}
+      {renderBody(today, todayEntry)}
     </div>
   );
 }
