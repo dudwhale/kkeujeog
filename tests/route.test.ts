@@ -25,7 +25,7 @@ describe("POST /api/correct", () => {
   beforeEach(() => {
     vi.unstubAllEnvs();
     vi.stubEnv("AI_MODEL", "test-model");
-    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("NODE_ENV", "development"); // 로컬 개발에서만 메모리 카운터를 쓴다.
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.mocked(correctDiary).mockReset().mockResolvedValue(correction);
   });
@@ -67,10 +67,28 @@ describe("POST /api/correct", () => {
     expect((await post(valid, "6.6.6.6")).status).toBe(504);
   });
 
-  it("Vercel에서 저장소가 없으면 AI를 부르지 않는다", async () => {
-    vi.stubEnv("VERCEL", "1");
+  it.each(["production", "test"])("개발이 아닌 환경(%s)에서 저장소가 없으면 AI를 부르지 않는다", async (env) => {
+    vi.stubEnv("NODE_ENV", env);
     expect((await post(valid, "5.5.5.5")).status).toBe(503);
     expect(correctDiary).not.toHaveBeenCalled();
+  });
+
+  it("서비스 전체 하루 상한을 넘으면 다른 IP도 429이고 AI를 부르지 않는다", async () => {
+    // 다른 테스트의 횟수와 섞이지 않게 날짜를 따로 쓴다.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2031-03-03T03:00:00+09:00"));
+      vi.stubEnv("DAILY_GLOBAL_LIMIT", "3");
+      for (const ip of ["7.0.0.1", "7.0.0.2", "7.0.0.3"]) {
+        expect((await post(valid, ip)).status).toBe(200);
+      }
+      const blocked = await post(valid, "7.0.0.4");
+      expect(blocked.status).toBe(429);
+      expect(await blocked.json()).toEqual({ error: "rate_limited" });
+      expect(correctDiary).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("AI_MODEL이 없으면 500", async () => {
