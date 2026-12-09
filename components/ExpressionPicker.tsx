@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark } from "lucide-react";
+import { BookmarkFilledIcon, BookmarkIcon } from "./icons";
 import { useState } from "react";
 import { useStoredValue } from "@/lib/hooks";
 import { addExpressions, removeExpression, savedId } from "@/lib/saved";
@@ -47,29 +47,33 @@ export function ExpressionPicker({ entry, onDone }: Props) {
     <section className="flex flex-col gap-3">
       {inStep ? (
         <>
-          <h1 className="page-title">핵심 표현 챙기기</h1>
-          <p className="hint">북마크를 누르면 표현 노트에 담겨요.</p>
+          <h2 className="headline">핵심 표현 챙기기</h2>
+          <p className="text-sm text-fg-muted">북마크 버튼을 누르면 표현 노트에 담겨요</p>
         </>
       ) : (
-        <h2 className="label mb-0">핵심 표현</h2>
+        <h2 className="section-label mb-0">핵심 표현</h2>
       )}
-      <ul className="flex flex-col gap-2">
+      <ul className={inStep ? "mt-5 flex flex-col gap-2" : "flex flex-col gap-2"}>
         {entry.expressions.map(({ expression, meaning }, index) => (
-          <li key={expression} className="card flex items-center gap-3">
+          <li key={expression} className="card flex items-center gap-3 py-2.5">
             <div className="min-w-0 flex-1">
-              <p className="font-semibold" lang="en">
+              <p className="text-sm font-semibold text-text-body" lang="en">
                 {expression}
               </p>
-              <p className="hint">{meaning}</p>
+              <p className="text-[13px] text-fg-muted">{meaning}</p>
             </div>
             <button
               type="button"
-              className="btn-icon shrink-0"
+              className="btn-icon shrink-0 text-fg-muted"
               aria-label={`${expression} 저장`}
               aria-pressed={isStored(expression)}
               onClick={() => toggle(expression, index)}
             >
-              <Bookmark aria-hidden fill={isStored(expression) ? "currentColor" : "none"} />
+              {isStored(expression) ? (
+                <BookmarkFilledIcon className="size-6" />
+              ) : (
+                <BookmarkIcon className="size-6" />
+              )}
             </button>
           </li>
         ))}
@@ -84,7 +88,7 @@ export function ExpressionPicker({ entry, onDone }: Props) {
       {inStep && (
         <button
           type="button"
-          className={anySaved ? "btn-primary" : "btn-secondary"}
+          className={anySaved ? "btn-primary mt-5" : "btn-secondary mt-5"}
           onClick={leave}
         >
           {anySaved ? "다음" : "건너뛰기"}

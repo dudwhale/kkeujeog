@@ -11,8 +11,8 @@ const EYES = (
 const FACES: Record<Mood, React.ReactNode> = {
   5: (
     <>
-      <path d="M6.5 10.5q2-2.6 4 0M13.5 10.5q2-2.6 4 0" className="mood-line" />
-      <path d="M7 13.5h10q-.8 5-5 5t-5-5z" className="mood-ink" />
+      <path d="M6.3 10.8q2.2-3 4.4 0M13.3 10.8q2.2-3 4.4 0" className="mood-line" />
+      <path d="M7.5 14q4.5 4.6 9 0" className="mood-line" />
     </>
   ),
   4: (
@@ -35,10 +35,8 @@ const FACES: Record<Mood, React.ReactNode> = {
   ),
   1: (
     <>
-      <path d="M6.5 8.5l4 2M17.5 8.5l-4 2" className="mood-line" />
-      <circle cx="8.8" cy="11.8" r="1.1" className="mood-ink" />
-      <circle cx="15.2" cy="11.8" r="1.1" className="mood-ink" />
-      <path d="M7.5 18.5q.5-4 4.5-4t4.5 4z" className="mood-ink" />
+      <path d="M7 8.5l3 3M10 8.5l-3 3M14 8.5l3 3M17 8.5l-3 3" className="mood-line" />
+      <path d="M7.8 17.8q4.2-4.6 8.4 0" className="mood-line" />
     </>
   ),
 };

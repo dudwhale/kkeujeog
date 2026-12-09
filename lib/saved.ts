@@ -75,14 +75,9 @@ export function filterCards(
   );
 }
 
-/** 최신순 카드를 월(YYYY-MM)별로 묶는다. */
-export function groupByMonth(cards: SavedCard[]): { month: string; cards: SavedCard[] }[] {
-  const groups = new Map<string, SavedCard[]>();
-  for (const card of cards) {
-    const month = card.date.slice(0, 7);
-    groups.set(month, [...(groups.get(month) ?? []), card]);
-  }
-  return [...groups].map(([month, items]) => ({ month, cards: items }));
+/** 한 달(YYYY-MM)의 카드. 합친 카드는 가장 최근 예문이 있는 달에만 넣는다. */
+export function cardsInMonth(cards: SavedCard[], month: string): SavedCard[] {
+  return cards.filter((card) => card.date.slice(0, 7) === month);
 }
 
 export function removeCard(saved: SavedExpression[], key: string): SavedExpression[] {

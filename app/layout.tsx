@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AppNav } from "@/components/AppNav";
+import { SessionEntry } from "@/components/SessionEntry";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ko">
       <body>
         <div className="app-shell">
+          <SessionEntry />
           <AppNav />
           <main className="app-main">{children}</main>
         </div>

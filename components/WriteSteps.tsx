@@ -1,9 +1,14 @@
+"use client";
+
 import Link from "next/link";
-import { formatKoreanDate } from "@/lib/date";
+import { useEffect } from "react";
+import { setTabbarHidden } from "@/lib/nav-lock";
 import { moodLabel } from "@/lib/mood";
 import type { DiaryEntry, Rating } from "@/lib/types";
 import { CorrectionSummary } from "./CorrectionSummary";
+import { DiaryTitle } from "./DiaryTitle";
 import { ExpressionPicker } from "./ExpressionPicker";
+import { DoneIcon } from "./icons";
 import { MoodIcon } from "./MoodIcon";
 import { RatingButtons } from "./RatingButtons";
 import { TomorrowCard } from "./TomorrowCard";
@@ -18,8 +23,9 @@ type ResultProps = {
 export function ResultStep({ entry, onRate, onNext }: ResultProps) {
   return (
     <>
-      <h1 className="page-title">{formatKoreanDate(entry.date)}의 일기</h1>
+      <DiaryTitle date={entry.date} mood={entry.mood} />
       <CorrectionSummary entry={entry} />
+      <div className="band" />
       <RatingButtons value={entry.rating} onChange={onRate} />
       <button type="button" className="btn-primary" onClick={onNext}>
         다음
@@ -28,15 +34,25 @@ export function ResultStep({ entry, onRate, onNext }: ResultProps) {
   );
 }
 
+/** 3단계: 작성 완료. 탭 바 자리에 "홈으로" 버튼을 둔다. */
 export function DoneStep({ date }: { date: string }) {
+  useEffect(() => {
+    setTabbarHidden(true);
+    return () => setTabbarHidden(false);
+  }, []);
+
   return (
-    <>
-      <h1 className="page-title">오늘 끄적 완료</h1>
+    <div className="flex flex-1 flex-col gap-6">
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+        <DoneIcon className="size-24" />
+        <h2 className="mt-4 text-2xl font-semibold text-text-body">오늘 일기 작성 완료!</h2>
+        <p className="text-sm text-fg-muted">일기는 이 기기에만 저장돼요</p>
+      </div>
       <TomorrowCard today={date} location="done" />
-      <Link href={`/?date=${date}`} className="btn-primary">
-        캘린더에서 보기
+      <Link href={`/?date=${date}`} className="btn-primary mt-6">
+        홈으로
       </Link>
-    </>
+    </div>
   );
 }
 
@@ -44,16 +60,20 @@ export function DoneStep({ date }: { date: string }) {
 export function AlreadyWritten({ entry }: { entry: DiaryEntry }) {
   return (
     <>
-      <h1 className="page-title">오늘은 이미 끄적였어요</h1>
+      <h2 className="headline">
+        <span className="block">오늘은 이미</span>
+        <span className="block">한 줄 일기를 끄적였어요</span>
+      </h2>
       {entry.mood && (
-        <p className="flex items-center gap-2">
-          <MoodIcon mood={entry.mood} className="size-8" />
-          <span className="font-semibold">{moodLabel(entry.mood)}</span>
+        <p className="flex items-center gap-3 text-base text-text-body">
+          <MoodIcon mood={entry.mood} className="size-[30px] shrink-0" />
+          {moodLabel(entry.mood)}
         </p>
       )}
       <CorrectionSummary entry={entry} />
       {entry.expressions.length > 0 && <ExpressionPicker key={entry.date} entry={entry} />}
-      <TomorrowCard today={entry.date} location="today_view" compact />
+      <div className="band" />
+      <TomorrowCard today={entry.date} location="today_view" />
     </>
   );
 }

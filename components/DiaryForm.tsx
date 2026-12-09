@@ -3,11 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { requestCorrection, type ErrorType } from "@/lib/api-client";
 import { MAX_INPUT_LENGTH } from "@/lib/constants";
-import { formatKoreanDate, toDateKey } from "@/lib/date";
+import { toDateKey } from "@/lib/date";
 import { clearDraft, readDraft, writeDraft } from "@/lib/draft";
 import { isSubmittable, toSingleLine } from "@/lib/input";
 import { detectInputLang, firstLetterLang } from "@/lib/input-lang";
-import { setNavLocked } from "@/lib/nav-lock";
+import { setNavLocked, setTabbarHidden } from "@/lib/nav-lock";
 import { getDailyQuestions } from "@/lib/questions";
 import { track } from "@/lib/track";
 import type { DiaryEntry } from "@/lib/types";
@@ -62,7 +62,8 @@ export function DiaryForm({ today, onComplete }: Props) {
   // 날짜가 바뀌면 하루 제한 안내는 사라진다.
   const errorType =
     failure && (failure.type !== "rate_limited" || failure.date === today) ? failure.type : null;
-  const submittable = question !== undefined && isSubmittable(text);
+  // 질문과 기분은 꼭 골라야 한다.
+  const submittable = question !== undefined && mood !== null && isSubmittable(text);
 
   useEffect(() => writeDraft({ text, selectedId, mood }), [text, selectedId, mood]);
 
@@ -76,12 +77,16 @@ export function DiaryForm({ today, onComplete }: Props) {
   useEffect(() => {
     if (!loading) return;
     setNavLocked(true);
-    return () => setNavLocked(false);
+    setTabbarHidden(true);
+    return () => {
+      setNavLocked(false);
+      setTabbarHidden(false);
+    };
   }, [loading]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    if (submitting.current || !question || !isSubmittable(text)) return;
+    if (submitting.current || !question || mood === null || !isSubmittable(text)) return;
     submitting.current = true;
     setLoading(true);
     setFailure(null);
@@ -115,31 +120,39 @@ export function DiaryForm({ today, onComplete }: Props) {
     });
   }
 
-  if (loading) return <LoadingView original={text.trim()} />;
+  if (loading && question) {
+    return <LoadingView question={question.en} questionKo={question.ko} original={text.trim()} />;
+  }
 
   return (
     <>
-      <h1 className="page-title">일기 쓰기</h1>
+      <h2 className="headline">
+        영어로 안 써도 괜찮아요.
+        <br />
+        한국어로 써도 영어 일기가 돼요.
+      </h2>
 
       <MoodPicker value={mood} onChange={setMood} />
 
-      <h2 className="text-lg leading-snug font-semibold">
-        영어로 생각 안 해도 돼요.
-        <br />
-        한국어로 써도 영어 일기가 됩니다
-      </h2>
-
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <p className="label mb-0">{formatKoreanDate(today)}의 질문</p>
-        <QuestionCards questions={questions} selectedId={selectedId} onSelect={setSelectedId} />
+      <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <div>
+            <h2 className="section-title">오늘의 질문들</h2>
+            <p className="mt-1 text-sm text-fg-muted">하나만 골라서 답변해 주세요.</p>
+          </div>
+          <QuestionCards questions={questions} selectedId={selectedId} onSelect={setSelectedId} />
+        </div>
 
         <div>
+          <label htmlFor="diary-text" className="form-label">
+            일기 작성
+          </label>
           <textarea
+            id="diary-text"
             className="field"
-            rows={4}
+            rows={5}
             value={text}
             maxLength={MAX_INPUT_LENGTH}
-            aria-label="고른 질문에 대한 답"
             placeholder="예: 오늘 면접 준비하느라 피곤했어 / I was tired today"
             enterKeyHint="done"
             onChange={(event) => {
@@ -159,8 +172,8 @@ export function DiaryForm({ today, onComplete }: Props) {
               if (event.key === "Enter") event.preventDefault();
             }}
           />
-          <p className="hint text-right tabular-nums">
-            {text.length}/{MAX_INPUT_LENGTH}
+          <p className="mt-1 text-right text-xs text-fg-muted tabular-nums">
+            {text.length}/{MAX_INPUT_LENGTH}자
           </p>
         </div>
 
@@ -170,18 +183,24 @@ export function DiaryForm({ today, onComplete }: Props) {
           </p>
         )}
 
-        {!question && isSubmittable(text) && (
-          <p className="hint text-center">질문을 하나 고르면 첨삭받을 수 있어요.</p>
+        {isSubmittable(text) && (!question || mood === null) && (
+          <p className="hint text-center">
+            {!question && mood === null
+              ? "질문과 기분을 하나씩 고르면 첨삭받을 수 있어요."
+              : !question
+                ? "질문을 하나 고르면 첨삭받을 수 있어요."
+                : "오늘의 기분을 고르면 첨삭받을 수 있어요."}
+          </p>
         )}
 
         {errorType !== "rate_limited" && (
           <button type="submit" className="btn-primary" disabled={!submittable}>
-            {errorType && errorType !== "invalid_input" ? "다시 시도" : "첨삭받기"}
+            {errorType && errorType !== "invalid_input" ? "다시 시도" : "일기 작성 완료"}
           </button>
         )}
 
-        <p className="hint text-center">
-          쓴 문장은 첨삭을 위해 AI 서비스(Anthropic)로 전송돼요.
+        <p className="-mt-2 text-center text-sm text-placeholder">
+          작성한 문장은 첨삭을 위해 AI 서비스(Anthropic)로 전송돼요.
         </p>
       </form>
     </>

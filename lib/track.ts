@@ -8,7 +8,7 @@ import type { QuestionType, Rating } from "./types";
 
 export const FIRST_VISIT_KEY = "kkeujeok:firstVisit";
 
-export type PreviewLocation = "home" | "done" | "today_view";
+export type PreviewLocation = "done" | "today_view";
 
 /** 속성이 없는 이벤트는 undefined */
 type Events = {

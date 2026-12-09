@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import questions from "@/data/questions.json";
 import { requestCorrection } from "@/lib/api-client";
-import { monthCells, shiftMonth } from "@/lib/calendar";
+import { shouldEnterViaHome } from "@/lib/entry";
+import { monthCells, shiftMonth, splitMonth, toMonth, yearRange } from "@/lib/calendar";
 import { detectInputLang, firstLetterLang } from "@/lib/input-lang";
 import {
   DIARIES_KEY,
@@ -163,6 +164,20 @@ describe("입력 언어와 달력", () => {
     expect(shiftMonth("2026-01", -1)).toBe("2025-12");
     expect(monthCells("2028-02").filter(Boolean)).toHaveLength(29);
   });
+
+  it("연월 선택 시트용 도우미", () => {
+    expect(toMonth(2026, 3)).toBe("2026-03");
+    expect(splitMonth("2026-12")).toEqual({ year: 2026, month: 12 });
+    // 올해 기준 10년 전까지, 오래된 해가 앞에 온다.
+    const years = yearRange(2026);
+    expect(years).toHaveLength(11);
+    expect(years[0]).toBe(2016);
+    expect(years.at(-1)).toBe(2026);
+    expect(yearRange(2027)[0]).toBe(2017);
+    // 연월은 문자열 비교로 순서를 가를 수 있다(이번 달 이후 선택 막기에 쓴다).
+    expect(toMonth(2027, 1) > "2026-12").toBe(true);
+    expect(toMonth(2026, 11) > "2026-12").toBe(false);
+  });
 });
 
 describe("쓰던 입력 유지", () => {
@@ -185,5 +200,18 @@ describe("쓰던 입력 유지", () => {
     expect(session.has(DRAFT_KEY)).toBe(false);
     session.set(DRAFT_KEY, "{oops");
     expect(readDraft()).toEqual({ text: "", selectedId: null, mood: null });
+  });
+});
+
+describe("세션 첫 화면이 쓰기 화면일 때 홈으로 먼저", () => {
+  it("오늘 일기가 없으면 홈으로 보낸다", () => {
+    expect(shouldEnterViaHome({ pathname: "/write", firstInSession: true, writtenToday: false })).toBe(true);
+  });
+
+  it("오늘 일기를 썼거나, 세션 첫 화면이 아니거나, 다른 경로면 보내지 않는다", () => {
+    expect(shouldEnterViaHome({ pathname: "/write", firstInSession: true, writtenToday: true })).toBe(false);
+    expect(shouldEnterViaHome({ pathname: "/write", firstInSession: false, writtenToday: false })).toBe(false);
+    expect(shouldEnterViaHome({ pathname: "/saved", firstInSession: true, writtenToday: false })).toBe(false);
+    expect(shouldEnterViaHome({ pathname: "/", firstInSession: true, writtenToday: false })).toBe(false);
   });
 });

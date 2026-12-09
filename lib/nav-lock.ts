@@ -25,3 +25,9 @@ export function useNavLocked(): boolean {
     () => false,
   );
 }
+
+/** 하단 탭 바를 숨긴다(첨삭 로딩, 작성 완료 화면). 화면을 벗어나면 되돌려야 한다. */
+export function setTabbarHidden(hidden: boolean): void {
+  if (hidden) document.documentElement.dataset.tabbar = "hidden";
+  else delete document.documentElement.dataset.tabbar;
+}

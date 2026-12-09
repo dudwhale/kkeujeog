@@ -15,8 +15,31 @@ function NavList({ layout }: { layout: Layout }) {
 
   return (
     <ul className="nav-list">
-      {NAV_ITEMS.map(({ tab, label, href, icon: Icon, fillWhenActive }) => {
-        const active = pathname === href;
+      {NAV_ITEMS.map((item) => {
+        const { tab, label } = item;
+        const active = item.href !== null && pathname === item.href;
+        const Icon = active && item.activeIcon ? item.activeIcon : item.icon;
+        const content = (
+          <span className="nav-capsule">
+            <span className="nav-iconbox">
+              <Icon className="nav-icon" />
+            </span>
+            <span>{label}</span>
+          </span>
+        );
+
+        // 아직 열리지 않은 탭: 눌러도 아무 일도 일어나지 않는다.
+        if (item.href === null) {
+          return (
+            <li key={tab} className="nav-cell">
+              <span role="link" aria-disabled="true" data-unavailable className="nav-item">
+                {content}
+              </span>
+            </li>
+          );
+        }
+
+        const { href } = item;
         return (
           <li key={tab} className="nav-cell">
             <Link
@@ -26,18 +49,10 @@ function NavList({ layout }: { layout: Layout }) {
               aria-disabled={locked || undefined}
               onClick={(event) => {
                 if (locked) event.preventDefault();
-                else if (!active) track("tab_clicked", { tab, layout });
+                else if (!active) track("tab_clicked", { tab: item.tab, layout });
               }}
             >
-              <span className="nav-capsule">
-                <span className="nav-iconbox">
-                  <Icon
-                    aria-hidden
-                    className={active && fillWhenActive ? "nav-icon nav-icon-filled" : "nav-icon"}
-                  />
-                </span>
-                <span>{label}</span>
-              </span>
+              {content}
             </Link>
           </li>
         );

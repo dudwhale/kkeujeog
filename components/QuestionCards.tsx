@@ -25,18 +25,18 @@ export function QuestionCards({ questions, selectedId, onSelect }: Props) {
   }
 
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex flex-col gap-2.5">
       <legend className="sr-only">오늘의 질문 중 하나를 고르세요</legend>
       {questions.map((question, index) => {
         const selected = question.id === selectedId;
         const open = expanded.has(question.id);
         return (
-          <div key={question.id} className={selected ? "card card-selected pb-1" : "card pb-1"}>
+          <div key={question.id} className={selected ? "card card-selected pt-3 pb-1" : "card pt-3 pb-1"}>
             <label className="flex min-h-11 cursor-pointer items-start gap-3">
               <input
                 type="radio"
                 name="question"
-                className="mt-1 size-5 shrink-0"
+                className="radio mt-0.5"
                 checked={selected}
                 onChange={() => {
                   onSelect(question.id);
@@ -48,7 +48,7 @@ export function QuestionCards({ questions, selectedId, onSelect }: Props) {
                 }}
               />
               <span>
-                <span className="block font-semibold" lang="en">
+                <span className="block text-base font-semibold text-text-body" lang="en">
                   {question.en}
                 </span>
                 <span className="hint block">{question.ko}</span>
@@ -56,13 +56,17 @@ export function QuestionCards({ questions, selectedId, onSelect }: Props) {
             </label>
             <button
               type="button"
-              className="link ml-8"
+              className="link -my-1 ml-8 text-xs"
               aria-expanded={open}
               onClick={() => toggleExample(question.id)}
             >
               {open ? "예시 답변 접기" : "예시 답변 보기"}
             </button>
-            {open && <p className="card-muted mb-3 ml-8 text-sm">{question.example}</p>}
+            {open && (
+              <p className="mb-3 ml-8 rounded-box bg-surface p-3 text-sm text-text-body" lang="en">
+                {question.example}
+              </p>
+            )}
           </div>
         );
       })}

@@ -62,7 +62,7 @@ export function WriteScreen() {
   if (today === null || diaries === undefined) {
     return (
       <div className="page">
-        <AppHeader />
+        <AppHeader title="오늘 일기" info="write" />
       </div>
     );
   }
@@ -102,8 +102,8 @@ export function WriteScreen() {
   const todayEntry = diaries[today] ?? (flow?.entry.date === today ? flow.entry : undefined);
 
   return (
-    <div className="page">
-      <AppHeader />
+    <div className={step === "done" ? "page min-h-dvh" : "page"}>
+      <AppHeader title="오늘 일기" info="write" />
       {saveFailed && (
         <p role="alert" className="card text-sm font-semibold">
           이 기기에 저장하지 못했어요. 새로고침하면 사라질 수 있으니 브라우저의 저장 공간

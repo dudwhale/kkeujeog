@@ -6,24 +6,23 @@ import { HighlightedText } from "./HighlightedText";
 export function CorrectionSummary({ entry }: { entry: DiaryEntry }) {
   return (
     <>
-      {entry.question && (
-        <section className="card-muted">
-          <h2 className="label">질문</h2>
-          <p className="font-semibold" lang="en">
-            {entry.question}
-          </p>
-          <p className="hint">{entry.questionKo}</p>
-        </section>
-      )}
-
       <div className="flex flex-col gap-3">
+        {entry.question && (
+          <section className="card-muted">
+            <h2 className="label">질문</h2>
+            <p className="font-semibold tracking-[-0.01em] text-text-body" lang="en">
+              {entry.question}
+            </p>
+            <p className="hint">{entry.questionKo}</p>
+          </section>
+        )}
         <section className="card">
           <h2 className="label">내가 쓴 문장</h2>
-          <p>{entry.original}</p>
+          <p className="text-text-body">{entry.original}</p>
         </section>
         <section className="card border-fg">
           <h2 className="label">고친 문장</h2>
-          <p className="text-lg leading-relaxed" lang="en">
+          <p className="text-base leading-6 text-text-body" lang="en">
             <HighlightedText
               text={entry.corrected}
               highlights={expressionHighlights(entry.corrected, entry.expressions)}
@@ -33,8 +32,8 @@ export function CorrectionSummary({ entry }: { entry: DiaryEntry }) {
       </div>
 
       <section>
-        <h2 className="label">고친 이유</h2>
-        <ul className="flex list-disc flex-col gap-1 pl-5">
+        <h2 className="section-label">고친 이유</h2>
+        <ul className="flex list-disc flex-col gap-2 pl-5 text-sm text-text-body">
           {entry.reasons.map((reason) => (
             <li key={reason}>{reason}</li>
           ))}

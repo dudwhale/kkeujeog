@@ -9,8 +9,8 @@ import { BASE_DATE, getDailyQuestions, getTomorrowQuestion } from "@/lib/questio
 import {
   addExpressions,
   cardItems,
+  cardsInMonth,
   filterCards,
-  groupByMonth,
   mergeSaved,
   removeCard,
   removeExpression,
@@ -240,10 +240,9 @@ describe("표현 노트", () => {
   });
 
   it("합친 카드는 가장 최근 달에 넣는다", () => {
-    expect(groupByMonth(cards).map((g) => [g.month, g.cards.map((c) => c.key)])).toEqual([
-      ["2026-12", ["stay home", "doze off"]],
-      ["2026-11", ["all day"]],
-    ]);
+    expect(cardsInMonth(cards, "2026-12").map((c) => c.key)).toEqual(["stay home", "doze off"]);
+    expect(cardsInMonth(cards, "2026-11").map((c) => c.key)).toEqual(["all day"]);
+    expect(cardsInMonth(cards, "2026-10")).toEqual([]);
   });
 
   it("표현과 뜻을 검색하고 주제와 함께 거른다", () => {

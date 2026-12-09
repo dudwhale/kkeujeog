@@ -1,32 +1,48 @@
 @import "tailwindcss";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 /* ============================================================
    디자인 토큰
    최종 비주얼은 이 블록의 값과 아래 컴포넌트 클래스만 바꿔 적용한다.
-   M1: 흑백 + 강조색 1개, 시스템 폰트
+   시안(design/) 기준: 흰 바탕 + 노란색 1개, Pretendard
    ============================================================ */
 :root {
   color-scheme: light;
 
   --token-color-bg: #ffffff;
-  --token-color-surface: #f5f5f5;
+  --token-color-surface: #f8f8fa;
   --token-color-fg: #111111;
-  --token-color-fg-muted: #6b6b6b;
+  --token-color-fg-muted: #717171;
   --token-color-line: #d9d9d9;
-  --token-color-highlight: #ffe45c; /* 배경 전용: 형광펜, 활성 탭 캡슐 */
+  --token-color-highlight: #ffe336; /* 배경 전용: 형광펜, 활성 탭 캡슐 */
+  --token-color-primary: #ffe336; /* 주요 버튼, 현재 탭, 오늘 표시. 글자는 on-primary */
+  --token-color-on-primary: #1b1b1e;
+  --token-color-primary-subtle: #fff8cf; /* 고른 것의 바탕, 비활성 주요 버튼 */
+  --token-color-primary-disabled: #fff9d7;
+  --token-color-secondary: #efefef;
+  --token-color-text-body: #333333;
+  --token-color-placeholder: #b3b3b3;
+  --token-color-inverse: #333333; /* 토스트 바탕 */
+  --token-color-danger: #fd6868;
+  --token-color-overlay: rgb(0 0 0 / 0.4); /* 시트가 열릴 때 뒤 화면을 가리는 딤드 */
 
   /* 기분 아이콘의 얼굴색 */
-  --mood-5: #5cb87a;
-  --mood-4: #7cc6d6;
-  --mood-3: #b9bdc7;
-  --mood-2: #f2a154;
-  --mood-1: #e9736d;
+  --mood-5: #70aaff;
+  --mood-4: #79c884;
+  --mood-3: #b8bdc8;
+  --mood-2: #ffc170;
+  --mood-1: #fd6868;
 
-  --token-font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI",
-    "Malgun Gothic", Roboto, sans-serif;
+  --token-font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", Roboto, sans-serif;
 
   --token-space: 0.25rem; /* 간격의 기본 단위 */
-  --token-radius: 0.5rem;
+  --token-radius: 0.5rem; /* 버튼, 칩 */
+  --token-radius-card: 0.75rem; /* 카드, 입력창, 안내 박스 */
   --layout-shell-max: 1200px; /* 데스크톱: 사이드바+콘텐츠 틀 */
   --layout-content-max: 720px; /* 데스크톱 콘텐츠 최대 폭 */
   --token-wide-width: 960px; /* 캘린더 2열 최대 폭 */
@@ -34,6 +50,38 @@
   --token-tabbar-height: 4rem;
   --token-icon-size: 24px;
   --token-icon-stroke: 1.75;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: var(--token-color-primary);
+  --primary-foreground: var(--token-color-on-primary);
+  --secondary: var(--token-color-secondary);
+  --secondary-foreground: var(--token-color-on-primary);
+  --muted: var(--token-color-surface);
+  --muted-foreground: var(--token-color-fg-muted);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: var(--token-color-danger);
+  --border: var(--token-color-line);
+  --input: var(--token-color-line);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.681 0.162 75.834);
+  --sidebar-primary-foreground: oklch(0.987 0.026 102.212);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 /* 1024px 이상은 데스크톱 */
@@ -52,11 +100,57 @@
   --color-fg-muted: var(--token-color-fg-muted);
   --color-line: var(--token-color-line);
   --color-highlight: var(--token-color-highlight);
+  --color-primary-subtle: var(--token-color-primary-subtle);
+  --color-primary-disabled: var(--token-color-primary-disabled);
+  --color-text-body: var(--token-color-text-body);
+  --color-placeholder: var(--token-color-placeholder);
+  --color-inverse: var(--token-color-inverse);
+  --color-overlay: var(--token-color-overlay);
 
   --font-sans: var(--token-font-sans);
   --spacing: var(--token-space);
   --radius-box: var(--token-radius);
+  --radius-card: var(--token-radius-card);
   --breakpoint-lg: 1024px;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 @layer base {
@@ -75,6 +169,9 @@
   input[type="radio"] {
     accent-color: var(--token-color-fg);
   }
+  * {
+    @apply border-border outline-ring/50;
+  }
 }
 
 @layer components {
@@ -85,11 +182,25 @@
   }
 
   .page {
-    @apply mx-auto flex w-full flex-col gap-6 px-5 pt-4 pb-10;
+    @apply mx-auto flex w-full flex-col gap-6 px-4 pt-4 pb-10;
+  }
+
+  /* 구역 사이의 옅은 회색 띠. 화면 폭을 꽉 채운다. */
+  .band {
+    @apply -mx-4 -mb-2 h-2 shrink-0 bg-surface lg:hidden;
   }
 
   .tabbar {
     @apply fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg lg:hidden;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* 일기 작성 완료 화면과 첨삭 로딩 화면은 탭 바를 숨긴다. */
+  [data-tabbar="hidden"] .tabbar {
+    display: none;
+  }
+
+  [data-tabbar="hidden"] .app-main {
     padding-bottom: env(safe-area-inset-bottom);
   }
 
@@ -106,13 +217,9 @@
     @apply flex h-full items-center justify-center;
   }
 
+  /* 하단 탭 바: 현재 탭은 아이콘과 글자를 함께 노란 캡슐로 감싼다. */
   .tabbar .nav-capsule {
-    @apply flex-col gap-0.5 text-xs;
-  }
-
-  /* 하단 탭 바: 캡슐은 아이콘 뒤에만 두고 56×32로 고정한다. */
-  .tabbar .nav-iconbox {
-    @apply h-8 w-14 rounded-full;
+    @apply h-[50px] min-w-14 flex-col justify-center gap-0.5 rounded-xl px-3 text-[10px] font-medium;
   }
 
   .sidebar {
@@ -141,30 +248,25 @@
   }
 
   .nav-item[aria-current="page"] .nav-capsule {
-    @apply font-bold text-fg;
+    @apply bg-primary font-bold text-primary-foreground;
   }
 
-  .tabbar .nav-item[aria-current="page"] .nav-iconbox,
-  .sidebar .nav-item[aria-current="page"] .nav-capsule {
-    @apply bg-highlight;
-  }
-
-  .nav-item[aria-disabled="true"] {
+  /* 탭 이동을 잠근 동안(첨삭 중)은 흐리게 한다. 아직 열리지 않은 탭은 흐리게 하지 않는다. */
+  .nav-item[aria-disabled="true"]:not([data-unavailable]) {
     @apply cursor-not-allowed opacity-35;
+  }
+
+  .nav-item[data-unavailable] {
+    @apply cursor-default;
   }
 
   .nav-icon {
     width: var(--token-icon-size);
     height: var(--token-icon-size);
-    stroke-width: var(--token-icon-stroke);
-  }
-
-  .nav-icon-filled {
-    fill: currentColor;
   }
 
   .card {
-    @apply rounded-box border border-line p-4;
+    @apply rounded-card border border-line p-4;
   }
 
   .card-selected {
@@ -172,16 +274,32 @@
   }
 
   .card-muted {
-    @apply rounded-box bg-surface p-4;
+    @apply rounded-card bg-surface p-4;
   }
 
-  /* 일기 쓰기, 표현 노트, 단계 화면의 제목 */
-  .page-title {
-    @apply text-xl font-bold;
+  /* 화면 첫머리의 안내 문장 */
+  .headline {
+    @apply text-[22px] leading-[1.4] font-medium;
   }
 
+  /* 구역 제목: 일기 제목, 오늘의 질문들 */
+  .section-title {
+    @apply text-lg leading-[1.4] font-semibold;
+  }
+
+  /* 상자 안의 이름표: 질문, 내가 쓴 문장 */
   .label {
-    @apply mb-2 text-sm font-semibold text-fg-muted;
+    @apply mb-1.5 text-[13px] text-fg-muted;
+  }
+
+  /* 상자 밖의 구역 이름: 고친 이유, 핵심 표현, 첨삭이 어땠나요? */
+  .section-label {
+    @apply mb-2 text-[13px] text-fg-muted;
+  }
+
+  /* 입력 앞의 이름: 오늘 기분은 어때요?, 일기 작성 */
+  .form-label {
+    @apply mb-4 block text-base text-fg-muted;
   }
 
   .hint {
@@ -190,37 +308,75 @@
 
   .field {
     /* 16px 미만이면 iOS가 입력 시 화면을 확대한다. */
-    @apply w-full resize-none rounded-box border border-line bg-bg p-4 text-base placeholder:text-fg-muted;
+    @apply w-full resize-none rounded-card border border-line bg-bg p-4 text-base placeholder:text-placeholder;
+  }
+
+  /* 입력 중에는 윤곽선 대신 진한 테두리로 알린다. */
+  .field:focus,
+  .field:focus-visible {
+    border-color: var(--token-color-text-body);
+    outline: none;
   }
 
   .btn-primary {
-    @apply flex min-h-12 w-full items-center justify-center rounded-box bg-fg px-4 text-base font-semibold text-bg disabled:cursor-not-allowed disabled:opacity-35;
+    @apply flex min-h-12 w-full items-center justify-center rounded-box bg-primary px-4 text-base font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:bg-primary-disabled disabled:text-[#d1d1d2];
+  }
+
+  /* 글자 길이만큼의 주요 버튼(홈 첫머리) */
+  .btn-primary-inline {
+    @apply inline-flex min-h-10 items-center self-start rounded-box bg-primary px-4 text-base font-semibold text-primary-foreground;
   }
 
   .btn-secondary {
-    @apply flex min-h-12 w-full items-center justify-center rounded-box border border-line px-4 text-base font-semibold;
+    @apply flex min-h-12 w-full items-center justify-center rounded-box bg-secondary px-4 text-base font-semibold text-secondary-foreground;
   }
 
-  /* 한 줄로 두고 넘치면 가로로 스크롤한다. 여백은 포커스 테두리가 잘리지 않게 둔다. */
+  /* 한 줄로 두고 넘치면 가로로 스크롤한다. 여백은 포커스 테두리와 누르는 영역이 잘리지 않게 둔다. */
   .chip-row {
-    @apply -m-1 flex gap-2 overflow-x-auto p-1;
+    @apply -m-2 flex gap-2 overflow-x-auto p-2;
     scrollbar-width: none; /* 잘린 칩이 더 있다는 것을 알려 준다. */
   }
 
   .chip {
-    @apply min-h-11 shrink-0 rounded-full border border-line px-4 text-sm whitespace-nowrap;
+    @apply relative h-8 shrink-0 rounded-box border border-line px-4 text-[13px] whitespace-nowrap;
+  }
+
+  /* 눈에 보이는 높이는 32px, 누를 수 있는 영역은 44px까지 넓힌다. */
+  .chip::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
   }
 
   .chip[aria-pressed="true"] {
-    @apply border-fg bg-fg font-semibold text-bg;
+    @apply border-fg bg-fg font-medium text-bg;
+  }
+
+  .tag {
+    @apply inline-flex h-6 shrink-0 items-center rounded-sm border border-line px-2 text-xs text-fg-muted;
   }
 
   .btn-rating {
-    @apply min-h-11 min-w-14 rounded-box border border-line text-xl;
+    @apply flex h-10 w-14 items-center justify-center rounded-box border border-line text-text-body;
   }
 
   .btn-rating[aria-pressed="true"] {
-    @apply border-fg bg-surface ring-1 ring-fg;
+    @apply border-primary bg-primary-subtle;
+  }
+
+  /* 질문 카드의 라디오: 비어 있으면 옅은 회색 원, 고르면 검은 원 안에 점 */
+  .radio {
+    @apply size-5 shrink-0 appearance-none rounded-full border border-line bg-surface;
+  }
+
+  .radio:checked {
+    border-color: var(--token-color-fg);
+    background: radial-gradient(
+      circle,
+      var(--token-color-fg) 0 3px,
+      var(--token-color-bg) 3.5px 5.5px,
+      var(--token-color-fg) 6px
+    );
   }
 
   .btn-icon {
@@ -263,32 +419,32 @@
   }
 
   .btn-mood[aria-pressed="true"] {
-    @apply border-fg bg-surface font-bold text-fg ring-1 ring-fg;
+    @apply border-primary bg-primary-subtle font-medium text-fg;
   }
 
-  /* 44px 칸: 날짜는 위에 작게, 기분 아이콘이나 점은 가운데 */
+  /* 56px 칸: 날짜는 위에, 기분 아이콘이나 점은 그 아래 */
   .day {
-    @apply relative block h-11 rounded-box;
+    @apply relative block h-14 rounded-box border border-transparent;
   }
 
   .day-number {
-    @apply absolute inset-x-0 top-0.5 flex justify-center text-xs leading-3.5 tabular-nums;
+    @apply absolute inset-x-0 top-1 flex justify-center text-sm leading-5 tabular-nums;
   }
 
   .day-mark {
-    @apply absolute inset-0 flex items-center justify-center pt-2;
+    @apply absolute inset-x-0 top-8 flex justify-center;
   }
 
   .day-dot {
-    @apply size-1.5 rounded-full bg-fg;
+    @apply mt-1.5 size-1.5 rounded-full bg-fg;
   }
 
   .day-today {
-    @apply rounded-full bg-fg px-1.5 font-bold text-bg;
+    @apply inline-flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground;
   }
 
   .day[aria-pressed="true"] {
-    @apply bg-surface font-bold ring-2 ring-fg;
+    @apply border-primary bg-primary-subtle font-medium;
   }
 
   .link {
@@ -297,7 +453,7 @@
 
   /* 화면 아래 알림. 하단 탭 바 위에 띄운다. */
   .toast {
-    @apply fixed inset-x-4 z-20 mx-auto flex max-w-sm items-center justify-between gap-3 rounded-box bg-fg px-4 text-sm text-bg;
+    @apply fixed inset-x-4 z-20 mx-auto flex min-h-10 max-w-md items-center justify-between gap-3 rounded-box bg-inverse px-4 text-sm font-semibold text-bg;
     bottom: calc(var(--token-tabbar-height) + env(safe-area-inset-bottom) + var(--token-space) * 3);
   }
 
@@ -306,7 +462,7 @@
   }
 
   .mark {
-    @apply bg-highlight text-fg;
+    @apply bg-highlight px-1 text-fg;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
@@ -339,4 +495,38 @@
   .page.page-wide {
     max-width: var(--token-wide-width);
   }
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.795 0.184 86.047);
+  --primary-foreground: oklch(0.421 0.095 57.708);
+  --secondary: oklch(0.274 0.006 286.033);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.795 0.184 86.047);
+  --sidebar-primary-foreground: oklch(0.987 0.026 102.212);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
