@@ -108,10 +108,11 @@ describe("이벤트", () => {
     const log = vi.spyOn(console, "info").mockImplementation(() => {});
     vi.useFakeTimers();
 
-    vi.setSystemTime(new Date(2026, 11, 8, 23, 0));
+    // 기기 시간대와 상관없이 한국 시간 기준이다.
+    vi.setSystemTime(new Date("2026-12-08T23:00:00+09:00"));
     trackOnce("landing_viewed");
     trackOnce("landing_viewed");
-    vi.setSystemTime(new Date(2026, 11, 11, 1, 0));
+    vi.setSystemTime(new Date("2026-12-11T01:00:00+09:00"));
     track("correction_rated", { rating: "none" });
 
     expect(data.get(FIRST_VISIT_KEY)).toBe("2026-12-08");
@@ -119,6 +120,26 @@ describe("이벤트", () => {
       ["[event]", "landing_viewed", { days_since_first_visit: 0, is_internal: false }],
       ["[event]", "correction_rated", { rating: "none", days_since_first_visit: 3, is_internal: false }],
     ]);
+    log.mockRestore();
+  });
+});
+
+describe("첫 방문 후 일수는 한국 시간 기준", () => {
+  it("한국 날짜가 바뀌는 자정(UTC 15:00)에 하루가 올라간다", async () => {
+    vi.resetModules();
+    const { track } = await import("@/lib/track");
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-08T14:59:00Z")); // KST 12-08 23:59
+    track("calendar_viewed");
+    vi.setSystemTime(new Date("2026-12-08T15:00:00Z")); // KST 12-09 00:00
+    track("calendar_viewed");
+    vi.setSystemTime(new Date("2026-12-11T14:59:00Z")); // KST 12-11 23:59
+    track("calendar_viewed");
+    vi.setSystemTime(new Date("2026-12-11T15:00:00Z")); // KST 12-12 00:00
+    track("calendar_viewed");
+    expect(log.mock.calls.map((call) => call[2].days_since_first_visit)).toEqual([0, 1, 3, 4]);
+    expect(data.get("kkeujeokk:firstVisit")).toBe("2026-12-08");
     log.mockRestore();
   });
 });
@@ -133,6 +154,16 @@ describe("첨삭 요청 실패 구분", () => {
   ])("%i → %s", async (status, errorType) => {
     vi.stubGlobal("fetch", async () => new Response("{}", { status }));
     expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType });
+  });
+
+  it("429는 응답의 error 값으로 서비스 전체 제한을 구분한다", async () => {
+    const reply = (body: string) => async () => new Response(body, { status: 429 });
+    vi.stubGlobal("fetch", reply('{"error":"global_limit"}'));
+    expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType: "global_limit" });
+    vi.stubGlobal("fetch", reply('{"error":"rate_limited"}'));
+    expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType: "rate_limited" });
+    vi.stubGlobal("fetch", reply("not json"));
+    expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType: "rate_limited" });
   });
 
   it("시간 초과와 네트워크 오류", async () => {

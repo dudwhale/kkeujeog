@@ -5,7 +5,7 @@ import { requestCorrection, type ErrorType } from "@/lib/api-client";
 import { MAX_INPUT_LENGTH } from "@/lib/constants";
 import { toDateKey } from "@/lib/date";
 import { clearDraft, readDraft, writeDraft } from "@/lib/draft";
-import { isSubmittable, toSingleLine } from "@/lib/input";
+import { charCountBucket, isSubmittable, toSingleLine } from "@/lib/input";
 import { detectInputLang, firstLetterLang } from "@/lib/input-lang";
 import { setNavLocked, setTabbarHidden } from "@/lib/nav-lock";
 import { getDailyQuestions } from "@/lib/questions";
@@ -19,6 +19,7 @@ const RETRY_MESSAGE = "첨삭하지 못했어요. 쓴 문장은 그대로 있으
 
 const FAILURE_MESSAGES: Record<ErrorType, string> = {
   rate_limited: "오늘은 여기까지 쓸 수 있어요",
+  global_limit: "오늘은 여기까지 쓸 수 있어요",
   invalid_input: "1자에서 200자 사이로 적어 주세요. 문제가 계속되면 새로고침해 주세요.",
   timeout: RETRY_MESSAGE,
   network: RETRY_MESSAGE,
@@ -42,7 +43,8 @@ function secondsSinceInputStart(): number | undefined {
 
 type Props = {
   today: string;
-  onComplete: (entry: DiaryEntry) => void;
+  /** latencyMs: 첨삭을 요청하고 결과를 받기까지 걸린 시간(밀리초). 저장하지 않는다. */
+  onComplete: (entry: DiaryEntry, latencyMs: number) => void;
 };
 
 export function DiaryForm({ today, onComplete }: Props) {
@@ -60,8 +62,9 @@ export function DiaryForm({ today, onComplete }: Props) {
   const questions = getDailyQuestions(today);
   const question = questions.find((item) => item.id === selectedId);
   // 날짜가 바뀌면 하루 제한 안내는 사라진다.
-  const errorType =
-    failure && (failure.type !== "rate_limited" || failure.date === today) ? failure.type : null;
+  const isLimit = failure?.type === "rate_limited" || failure?.type === "global_limit";
+  const errorType = failure && (!isLimit || failure.date === today) ? failure.type : null;
+  const limited = errorType === "rate_limited" || errorType === "global_limit";
   // 질문과 기분은 꼭 골라야 한다.
   const submittable = question !== undefined && mood !== null && isSubmittable(text);
 
@@ -95,9 +98,13 @@ export function DiaryForm({ today, onComplete }: Props) {
     track("entry_submitted", {
       input_lang: detectInputLang(original) ?? undefined,
       char_count: original.length,
+      char_count_bucket: charCountBucket(original.length),
+      mood,
       time_to_submit: secondsSinceInputStart(),
     });
+    const requestedAt = Date.now();
     const result = await requestCorrection(question.en, original);
+    const latencyMs = Date.now() - requestedAt;
     // 로딩 중에 화면을 벗어났으면 결과를 버린다. 쓰던 값은 남는다.
     if (!mounted.current) return;
     submitting.current = false;
@@ -105,20 +112,23 @@ export function DiaryForm({ today, onComplete }: Props) {
 
     if (!result.ok) {
       setFailure({ type: result.errorType, date: today });
-      track("correction_failed", { error_type: result.errorType });
+      track("correction_failed", { error_type: result.errorType, latency_ms: latencyMs });
       return;
     }
     clearDraft();
-    onComplete({
-      ...result.correction,
-      date: toDateKey(new Date()),
-      questionId: question.id,
-      question: question.en,
-      questionKo: question.ko,
-      original,
-      mood, // 기분은 기기에만 저장하고 AI에 보내지 않는다.
-      writtenAt: new Date().toISOString(), // 평가 이벤트의 minutes_since_written에 쓴다.
-    });
+    onComplete(
+      {
+        ...result.correction,
+        date: toDateKey(new Date()),
+        questionId: question.id,
+        question: question.en,
+        questionKo: question.ko,
+        original,
+        mood, // 기분은 기기에만 저장하고 AI에 보내지 않는다.
+        writtenAt: new Date().toISOString(), // 평가 이벤트의 minutes_since_written에 쓴다.
+      },
+      latencyMs,
+    );
   }
 
   if (loading && question) {
@@ -194,7 +204,7 @@ export function DiaryForm({ today, onComplete }: Props) {
           </p>
         )}
 
-        {errorType !== "rate_limited" && (
+        {!limited && (
           <button type="submit" className="btn-primary" disabled={!submittable}>
             {errorType && errorType !== "invalid_input" ? "다시 시도" : "일기 작성 완료"}
           </button>

@@ -4,7 +4,7 @@ import { isUsefulExpression, NOTHING_TO_FIX, normalizeCorrection } from "@/lib/c
 import { toCategory } from "@/lib/category";
 import { addDays, formatKoreanDate, toDateKey, toKstDateKey } from "@/lib/date";
 import { expressionHighlights, splitByHighlights } from "@/lib/highlight";
-import { isSubmittable, toSingleLine } from "@/lib/input";
+import { charCountBucket, isSubmittable, toSingleLine } from "@/lib/input";
 import { BASE_DATE, getDailyQuestions, getTomorrowQuestion } from "@/lib/questions";
 import {
   addExpressions,
@@ -261,5 +261,20 @@ describe("표현 노트", () => {
     const restored = restoreItems(removeCard(saved, "stay home"), removed);
     expect(restored).toEqual(saved);
     expect(restoreItems(restored, removed)).toEqual(saved);
+  });
+});
+
+describe("글자 수 구간", () => {
+  it.each([
+    [1, "1_20"],
+    [20, "1_20"],
+    [21, "21_50"],
+    [50, "21_50"],
+    [51, "51_100"],
+    [100, "51_100"],
+    [101, "101_plus"],
+    [200, "101_plus"],
+  ])("%i자 → %s", (length, bucket) => {
+    expect(charCountBucket(length)).toBe(bucket);
   });
 });

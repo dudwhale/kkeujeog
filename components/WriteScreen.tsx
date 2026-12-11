@@ -18,6 +18,7 @@ type Step = (typeof STEPS)[number];
 type Flow = {
   entry: DiaryEntry;
   entered: boolean; // 단계가 주소에 한 번이라도 반영됐는지
+  latencyMs: number; // 첨삭 응답 시간. correction_viewed에만 쓰고 저장하지 않는다.
 };
 
 /** 방문 기록에 쌓아 뒤로 가기로 이전 단계에 돌아가게 한다. */
@@ -52,7 +53,10 @@ export function WriteScreen() {
     if (viewed.current.has(key)) return;
     viewed.current.add(key);
     if (step === "result") {
-      track("correction_viewed", { highlight_count: flow.entry.highlights.length });
+      track("correction_viewed", {
+        highlight_count: flow.entry.highlights.length,
+        latency_ms: flow.latencyMs,
+      });
     } else {
       track("expressions_viewed");
     }
@@ -67,8 +71,8 @@ export function WriteScreen() {
     );
   }
 
-  function handleComplete(next: DiaryEntry) {
-    setFlow({ entry: next, entered: false });
+  function handleComplete(next: DiaryEntry, latencyMs: number) {
+    setFlow({ entry: next, entered: false, latencyMs });
     // 1단계에서 뒤로 가면 작성 화면이 아니라 쓰기 전 화면으로 간다.
     showStep("result", "replaceState");
     setSaveFailed(!saveDiary(next));

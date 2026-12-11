@@ -766,8 +766,10 @@ F5의 모달이다. 바텀 시트(4.9)가 아니라 **화면 가운데에 뜨는
 
 | 제한 | 값 | 초과 시 |
 |---|---|---|
-| IP당 | **하루 20회** | AI를 호출하지 않고 429 |
-| 서비스 전체 | **하루 300회** (`DAILY_GLOBAL_LIMIT`) | AI를 호출하지 않고 429. 화면 안내는 IP당 제한과 같다 |
+| IP당 | **하루 20회** | AI를 호출하지 않고 429, 본문 `{"error":"rate_limited"}` |
+| 서비스 전체 | **하루 300회** (`DAILY_GLOBAL_LIMIT`) | AI를 호출하지 않고 429, 본문 `{"error":"global_limit"}`. 화면 안내는 IP당 제한과 같다 |
+
+- 두 제한은 본문의 `error` 값으로만 구분한다. 화면 문구와 동작은 같고, 분석에서 원인을 나눠 보려는 목적이다(`correction_failed.error_type`, 6.7). 본문을 읽지 못하는 429는 `rate_limited`로 본다.
 
 - IP당 제한을 먼저 검사하고, 통과한 요청만 서비스 전체 횟수에 센다. 차단된 IP의 반복 요청이 전체 상한을 소진하지 않게 하기 위해서다.
 - 입력 검사를 통과한 요청은 AI 호출이 실패해도 1회로 센다.
@@ -842,7 +844,7 @@ type SavedExpression = {
 |---|---|
 | `kkeujeokk:diaries` | `DiaryStore` |
 | `kkeujeokk:saved` | `SavedExpression[]` |
-| `kkeujeokk:firstVisit` | 첫 방문일 `YYYY-MM-DD` (기기 현지 날짜) |
+| `kkeujeokk:firstVisit` | 첫 방문일 `YYYY-MM-DD` (**한국 시간(KST)** 날짜. 6.7) |
 | `kkeujeokk:source` | 첫 방문 때의 유입 경로 `{ referrer?, utm_source? }` (6.7) |
 | `kkeujeokk:reviewPrompt` | `ReviewPromptState` (F5) |
 
@@ -875,9 +877,9 @@ type SavedExpression = {
 | `write_cta_clicked` | 홈 상단의 버튼 누르기 | `source`: `"home_card"`, `state`: `"not_written"` / `"written"` |
 | `mood_selected` | 기분을 고를 때마다 (해제는 보내지 않음) | `mood`: 1~5 |
 | `input_started` | 입력창에 처음 한글이나 영문자가 입력될 때 (페이지 로드당 1회) | `input_lang`: `ko` / `en` |
-| `entry_submitted` | 제출 버튼 누르기 | `input_lang`: `ko` / `en` / `mixed`, `char_count`: 글자 수, `time_to_submit`: `input_started`부터 제출까지 걸린 초 |
-| `correction_viewed` | 방금 제출한 첨삭 결과(1단계)가 보일 때 (첨삭 1건당 1회) | `highlight_count`: 형광펜 강조 개수 |
-| `correction_failed` | 첨삭 실패 안내가 보일 때 | `error_type`: `timeout` / `network` / `server` / `rate_limited` / `invalid_input` |
+| `entry_submitted` | 제출 버튼 누르기 | `input_lang`: `ko` / `en` / `mixed`, `char_count`: 글자 수, `char_count_bucket`: `1_20` / `21_50` / `51_100` / `101_plus`, `mood`: 1~5(제출한 일기의 기분), `time_to_submit`: `input_started`부터 제출까지 걸린 초 |
+| `correction_viewed` | 방금 제출한 첨삭 결과(1단계)가 보일 때 (첨삭 1건당 1회) | `highlight_count`: 형광펜 강조 개수, `latency_ms`: 첨삭을 요청하고 결과를 받기까지 걸린 시간(밀리초) |
+| `correction_failed` | 첨삭 실패 안내가 보일 때 | `error_type`: `timeout` / `network` / `server` / `rate_limited` / `global_limit` / `invalid_input`, `latency_ms`: 요청하고 실패를 알기까지 걸린 시간(밀리초) |
 | `correction_rated` | 👍 또는 👎를 누를 때마다 (해제 포함) | `rating`: `up` / `down` / `none`(해제) |
 | `expressions_viewed` | 2단계(핵심 표현)가 보일 때 (첨삭 1건당 1회) | 없음 |
 | `expressions_skipped` | 2단계에서 "건너뛰기"를 누를 때 | 없음 |
@@ -897,6 +899,8 @@ type SavedExpression = {
 공통 속성
 - **모든 이벤트**에 `days_since_first_visit`과 `is_internal`을 담고, 값이 있으면 `referrer`와 `utm_source`도 담는다. 이 속성은 `track()` 함수 안에서 붙인다.
 - `days_since_first_visit`: 첫 방문한 날은 0이다. 첫 방문일은 `localStorage`의 `kkeujeokk:firstVisit`에 저장한다. 값이 없을 때만 쓰고, 덮어쓰지 않는다.
+  - **날짜는 한국 시간(KST) 기준이다.** 기기의 시간대와 상관없이 한국 시간 자정(UTC 15:00)에 하루가 바뀐다. Amplitude 프로젝트 시간대를 `Asia/Seoul`로 맞추면 Amplitude가 날짜를 나누는 기준과 같아져, 리텐션 차트의 N일차와 이 값이 같은 날을 가리킨다. (일기 날짜와 캘린더는 기기 현지 시간 그대로다.)
+  - 이 기준은 2026-12-11에 기기 현지 시간에서 KST로 바꿨다. 한국에 있는 기기는 값이 같고, 한국 밖 기기는 이미 저장된 첫 방문일이 하루 다를 수 있다.
 - `is_internal`(참/거짓): 내부 트래픽 표시다. 주소에 `?internal=1`로 접속하면 `localStorage`의 `kkeujeokk:internal`에 `true`를 저장하고, 이후 그 기기의 모든 이벤트는 `is_internal: true`다. `?internal=0`으로 접속하면 지운다. 표시가 없으면 `false`다. 내부 트래픽도 Amplitude로 보내고, 분석할 때 `is_internal = false`로 거른다.
 - `referrer`(유입 경로 도메인): 첫 방문 때 `document.referrer`의 **도메인만** 담는다(`https://www.google.com/search?q=...` → `google.com`). 소문자로 바꾸고 앞의 `www.`는 뗀다. 주소 경로와 검색어는 담지 않는다. 직접 접속했거나 우리 사이트 안에서 온 것이면 속성을 붙이지 않는다.
 - `utm_source`(있으면): 첫 방문 주소의 `?utm_source=` 값. 소문자로 바꾸고, 영문 소문자·숫자·`_`·`.`·`-` 64자 이내가 아니면 버린다. 주소에 없으면 속성을 붙이지 않는다.
@@ -914,6 +918,7 @@ type SavedExpression = {
 규칙
 - 일기 원문, 고친 문장, 표현 내용은 이벤트에 담지 않는다.
 - Amplitude의 자동 수집(autocapture)은 모두 끈다(페이지뷰, 세션, 클릭, 폼, 파일 다운로드, 네트워크, 웹 바이탈, 마케팅 출처). 화면의 글자가 함께 수집되지 않게 하기 위해서다. Amplitude 화면에서 자동 수집을 켜도 적용되지 않도록 원격 설정(`fetchRemoteConfig`)과 진단(`enableDiagnostics`)도 끈다. 세션 리플레이는 쓰지 않는다(플러그인을 설치하지 않는다).
+- `latency_ms`는 화면 메모리로만 넘기고 `localStorage`의 일기 데이터에는 저장하지 않는다. 시간 초과는 클라이언트 제한(15초) 근처 값이 된다.
 - 이벤트 속성에는 숫자, 참/거짓, 짧은 이름표(영문 소문자·숫자·밑줄 32자 이내)만 보낸다. `track()`이 그 밖의 값(문장, 한글, 긴 글, 값 없음)은 걸러 낸다.
 - 검색어는 이벤트에 담지 않는다.
 - 표현 노트에서 카드를 삭제하거나 되돌릴 때는 `expression_saved`, `expression_unsaved`를 보내지 않는다.
@@ -969,6 +974,20 @@ type SavedExpression = {
 | 메인 | 첫 일기 완성률 | 60% | `correction_viewed` ÷ `landing_viewed`. 첫 방문 기준(`days_since_first_visit` = 0), 사용자 수로 센다 |
 | 리텐션 | D1 재작성률 | 25% | 첫 방문일에 일기를 완성한 사용자 중 `days_since_first_visit` = 1에 다시 완성한 비율 |
 | 리텐션 | D3 재작성률 | 15% | 첫 방문일에 일기를 완성한 사용자 중 `days_since_first_visit` = 3에 다시 완성한 비율 |
+
+D1·D3 측정 방법 (Amplitude)
+- **본 값은 리텐션 차트**로 본다. 시작 이벤트는 `correction_viewed`(`days_since_first_visit` = 0), 재방문 이벤트는 `correction_viewed`, 방식은 "정확히 N일차"(`nday`)다. 시작 이벤트를 첫 방문일로 고정했으므로 N일차는 첫 방문일 기준이고, 6.7의 KST 날짜와 프로젝트 시간대(`Asia/Seoul`)가 같아 위 표의 정의와 같은 뜻이다. "N일 이후 언제든"(`rolling`)은 정의와 다르므로 쓰지 않는다.
+- **검증용으로 D1 퍼널과 D3 퍼널을 따로 만든다.** 1단계 `correction_viewed`(`days_since_first_visit` = 0), 2단계 `correction_viewed`(`days_since_first_visit` = 1 또는 3)이고, 전환 기간은 D1 2일, D3 4일이다. D1과 D3를 한 단계("1 또는 3")로 묶으면 섞이므로 쓰지 않는다. 리텐션 차트 값과 퍼널 값이 같아야 하고, 다르면 시간대 설정이나 수집 누락부터 의심한다.
+
+보조 지표 (AI 품질, 목표 없이 먼저 관찰한다)
+
+| 지표 | 계산 |
+|---|---|
+| 첨삭 응답 시간 | `correction_viewed.latency_ms`의 p50, p90 |
+| 첨삭 실패율 | `correction_failed` ÷ `entry_submitted` (이벤트 수) |
+| 실패 원인 | `correction_failed.error_type`별 비율. `rate_limited`(IP당)와 `global_limit`(서비스 전체)은 따로 센다 |
+
+- 입력 길이는 `entry_submitted.char_count_bucket`, 기분 분포는 `entry_submitted.mood`로 본다. 기분은 `mood_selected`가 아니라 **제출된 일기** 기준이다.
 
 보조 지표 (F5, 목표 없이 먼저 관찰한다)
 
@@ -1153,6 +1172,7 @@ type SavedExpression = {
 
 | 88 | Amplitude 연결(M4) | `track()` 안에서만 `@amplitude/analytics-browser`로 보낸다(호출하는 쪽은 그대로). 키(`NEXT_PUBLIC_AMPLITUDE_API_KEY`)가 없거나 로컬 개발이면 콘솔에만 기록한다. 자동 수집·원격 설정·진단은 모두 끄고 세션 리플레이는 쓰지 않는다. 사용자 ID 없이 device ID를 쓴다. 모든 이벤트에 `is_internal`을 더하고 `?internal=1`/`0`으로 켜고 끈다(키 `kkeujeokk:internal`). 속성 값은 숫자·참/거짓·짧은 이름표만 통과시키는 필터를 둔다. 6.7의 이벤트 25개를 코드와 대조하는 테스트와 `TRACKING.md`를 만든다. **이유**: 키를 넣기 전·로컬 개발 중에는 실제 데이터에 섞이지 않게 하고, 일기 내용이 실수로라도 외부로 나가지 않게 하며, 팀·친구의 접속을 지표에서 빼기 위해서다 | 6.2, 6.7, 8.1 |
 | 89 | 유입 경로와 봇 제외 | 모든 이벤트에 `referrer`(도메인만)와 `utm_source`(있으면)를 붙인다. 첫 방문 값을 `kkeujeokk:source`에 저장해 이후 이벤트에도 같은 값을 쓴다(값이 없는 첫 방문도 "없음"으로 저장). 사용자 에이전트가 크롤러·링크 미리보기·헤드리스·스크립트로 보이면 `track()`이 아무것도 보내지 않고 저장소도 쓰지 않는다. **이유**: 어떤 경로로 들어온 사람이 첫 일기를 완성하는지 보기 위해서고, 공유 링크를 메신저가 미리보기로 열 때 생기는 가짜 `landing_viewed`가 분모(8.1)를 부풀리지 않게 하기 위해서다. 주소 전체가 아닌 도메인만 담는 것은 검색어 같은 내용이 섞이지 않게 하기 위해서다 | 6.7, 8.1 |
+| 90 | 지표 측정용 속성 | `correction_viewed`·`correction_failed`에 `latency_ms`(요청부터 응답·실패까지, 밀리초), `correction_failed.error_type`에 `global_limit`(서버가 429 본문의 `error`로 IP당 `rate_limited`와 구분), `entry_submitted`에 `mood`·`char_count_bucket`을 더한다. 이벤트 이름과 `error_type` 속성 이름은 바꾸지 않는다. `days_since_first_visit`과 첫 방문일은 기기 현지 날짜에서 **KST** 날짜로 바꾼다. D1·D3는 리텐션 차트(시작 이벤트를 첫 방문일로 고정)로 보고 D1·D3 퍼널을 따로 만들어 검증한다. **이유**: 대시보드의 응답 시간·실패 원인·기분·입력 길이 지표를 이벤트 추가 없이 속성만으로 재기 위해서다. KST는 Amplitude 프로젝트 시간대(`Asia/Seoul`)와 날짜 경계를 맞춰, 리텐션 차트의 N일차와 이 값이 같은 날을 가리키게 하기 위해서다 | 6.5, 6.7, 8.1 |
 
 
 ### 남은 확인 사항

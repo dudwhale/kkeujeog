@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DAILY_LIMIT, DEFAULT_DAILY_GLOBAL_LIMIT } from "@/lib/constants";
-import { consumeDailyQuota, globalDailyLimit } from "@/lib/server/rate-limit";
+import { consumeDailyQuota, consumeQuota, globalDailyLimit } from "@/lib/server/rate-limit";
 
 const exec = vi.fn();
 vi.mock("@upstash/redis", () => ({
@@ -50,6 +50,18 @@ describe("globalDailyLimit", () => {
   it("환경 변수를 읽는다", () => {
     vi.stubEnv("DAILY_GLOBAL_LIMIT", "42");
     expect(globalDailyLimit()).toBe(42);
+  });
+});
+
+describe("consumeQuota (어느 제한에 걸렸는지)", () => {
+  it("IP당 제한과 서비스 전체 제한을 구분한다", async () => {
+    vi.stubEnv("DAILY_GLOBAL_LIMIT", String(DAILY_LIMIT + 1));
+    const day = nextDay();
+    for (let i = 0; i < DAILY_LIMIT; i += 1) expect(await consumeQuota("16.0.0.1", day)).toBe("allowed");
+    expect(await consumeQuota("16.0.0.1", day)).toBe("ip_limit");
+    // 서비스 전체는 IP 제한을 통과한 요청만 센다. 마지막 1회가 남아 있다.
+    expect(await consumeQuota("16.0.0.2", day)).toBe("allowed");
+    expect(await consumeQuota("16.0.0.3", day)).toBe("global_limit");
   });
 });
 

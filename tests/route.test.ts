@@ -52,7 +52,9 @@ describe("POST /api/correct", () => {
     for (let i = 0; i < DAILY_LIMIT; i += 1) {
       expect((await post(valid, "2.2.2.2")).status).toBe(200);
     }
-    expect((await post(valid, "2.2.2.2")).status).toBe(429);
+    const blocked = await post(valid, "2.2.2.2");
+    expect(blocked.status).toBe(429);
+    expect(await blocked.json()).toEqual({ error: "rate_limited" }); // IP당 제한은 서비스 전체 제한과 구분된다.
     expect(correctDiary).toHaveBeenCalledTimes(DAILY_LIMIT);
     expect((await post(valid, "3.3.3.3")).status).toBe(200);
   });
@@ -84,7 +86,7 @@ describe("POST /api/correct", () => {
       }
       const blocked = await post(valid, "7.0.0.4");
       expect(blocked.status).toBe(429);
-      expect(await blocked.json()).toEqual({ error: "rate_limited" });
+      expect(await blocked.json()).toEqual({ error: "global_limit" });
       expect(correctDiary).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();

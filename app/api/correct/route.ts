@@ -2,12 +2,12 @@ import Anthropic from "@anthropic-ai/sdk";
 import { isSubmittable, toSingleLine } from "@/lib/input";
 import { isKnownQuestion } from "@/lib/questions";
 import { correctDiary } from "@/lib/server/correct";
-import { clientIp, consumeDailyQuota } from "@/lib/server/rate-limit";
+import { clientIp, consumeQuota, type QuotaResult } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
 
-type ErrorCode = "invalid_input" | "rate_limited" | "server_error" | "ai_failed" | "ai_timeout";
+type ErrorCode = "invalid_input" | "rate_limited" | "global_limit" | "server_error" | "ai_failed" | "ai_timeout";
 
 function fail(status: number, error: ErrorCode) {
   return Response.json({ error }, { status });
@@ -34,14 +34,15 @@ export async function POST(request: Request) {
     return fail(500, "server_error");
   }
 
-  let allowed: boolean;
+  let quota: QuotaResult;
   try {
-    allowed = await consumeDailyQuota(clientIp(request.headers));
+    quota = await consumeQuota(clientIp(request.headers));
   } catch (error) {
     console.error("Rate limit check failed:", error);
     return fail(503, "server_error");
   }
-  if (!allowed) return fail(429, "rate_limited");
+  if (quota === "ip_limit") return fail(429, "rate_limited");
+  if (quota === "global_limit") return fail(429, "global_limit");
 
   try {
     return Response.json(await correctDiary(model, input.question, input.text));

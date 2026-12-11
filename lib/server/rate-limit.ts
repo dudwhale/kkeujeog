@@ -53,23 +53,30 @@ async function increment(key: string, store: Store): Promise<number> {
   return count;
 }
 
+export type QuotaResult = "allowed" | "ip_limit" | "global_limit";
+
 /**
- * 호출 1회를 세고, 허용되면 true.
+ * 호출 1회를 세고 결과를 돌려준다. 어느 제한에 걸렸는지 구분한다.
  * IP당 제한을 먼저 검사하고, 통과한 요청만 서비스 전체 횟수에 센다.
  * 차단된 IP의 반복 요청이 전체 상한을 소진하지 않게 하기 위해서다.
  * 저장소에 닿지 못하면 던진다. 호출한 쪽은 AI를 부르지 않아야 한다.
  */
-export async function consumeDailyQuota(ip: string, now = new Date()): Promise<boolean> {
+export async function consumeQuota(ip: string, now = new Date()): Promise<QuotaResult> {
   const store = readStore();
   const day = toKstDateKey(now);
 
   // IP는 해시해서 저장한다.
   const hashed = createHmac("sha256", store?.token ?? "kkeujeokk").update(ip).digest("hex");
   const perIp = await increment(`kkeujeokk:rate:${day}:${hashed}`, store);
-  if (perIp > DAILY_LIMIT) return false;
+  if (perIp > DAILY_LIMIT) return "ip_limit";
 
   const total = await increment(`kkeujeokk:rate:${day}:global`, store);
-  return total <= globalDailyLimit();
+  return total <= globalDailyLimit() ? "allowed" : "global_limit";
+}
+
+/** 호출 1회를 세고, 허용되면 true. */
+export async function consumeDailyQuota(ip: string, now = new Date()): Promise<boolean> {
+  return (await consumeQuota(ip, now)) === "allowed";
 }
 
 /** Vercel이 설정하는 헤더에서 접속 IP를 읽는다. */

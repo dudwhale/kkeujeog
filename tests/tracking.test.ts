@@ -80,7 +80,8 @@ describe("속성 걸러내기", () => {
       state: "not_written",
       question_type: "feeling",
       input_lang: "mixed",
-      error_type: "rate_limited",
+      error_type: "global_limit",
+      char_count_bucket: "101_plus",
       location: "today_view",
       category: "place_weather",
       tab: "saved",
@@ -137,7 +138,13 @@ describe("전송 대상", () => {
     const log = vi.spyOn(console, "info").mockImplementation(() => {});
     const { track, amplitudeOptions } = await load();
     track("mood_selected", { mood: 4 });
-    track("entry_submitted", { input_lang: undefined, char_count: 12, time_to_submit: undefined });
+    track("entry_submitted", {
+      input_lang: undefined,
+      char_count: 12,
+      char_count_bucket: "1_20",
+      mood: 4,
+      time_to_submit: undefined,
+    });
     await flush();
 
     expect(log).not.toHaveBeenCalled();
@@ -145,7 +152,10 @@ describe("전송 대상", () => {
     expect(init).toHaveBeenCalledWith("test-key", undefined, amplitudeOptions()); // 사용자 ID 없이 기기 ID만
     expect(sdkTrack.mock.calls).toEqual([
       ["mood_selected", { mood: 4, days_since_first_visit: 0, is_internal: false }],
-      ["entry_submitted", { char_count: 12, days_since_first_visit: 0, is_internal: false }],
+      [
+        "entry_submitted",
+        { char_count: 12, char_count_bucket: "1_20", mood: 4, days_since_first_visit: 0, is_internal: false },
+      ],
     ]);
   });
 

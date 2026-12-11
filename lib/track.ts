@@ -1,7 +1,8 @@
 import type { TabId } from "@/components/navigation";
 import type { ErrorType } from "./api-client";
 import type { Category } from "./category";
-import { dayNumber, toDateKey } from "./date";
+import { dayNumber, toKstDateKey } from "./date";
+import type { CharBucket } from "./input";
 import type { InputLang } from "./input-lang";
 import type { Mood } from "./mood";
 import type { Csat, Level, PainPoint, ReviewTrigger } from "./review";
@@ -24,9 +25,15 @@ type Events = {
   question_selected: { question_id: number; question_type: QuestionType; position: number };
   mood_selected: { mood: Mood };
   input_started: { input_lang: "ko" | "en" };
-  entry_submitted: { input_lang?: InputLang; char_count: number; time_to_submit?: number };
-  correction_viewed: { highlight_count: number };
-  correction_failed: { error_type: ErrorType };
+  entry_submitted: {
+    input_lang?: InputLang;
+    char_count: number;
+    char_count_bucket: CharBucket;
+    mood: Mood;
+    time_to_submit?: number;
+  };
+  correction_viewed: { highlight_count: number; latency_ms: number };
+  correction_failed: { error_type: ErrorType; latency_ms: number };
   correction_rated: { rating: Rating | "none" };
   expressions_viewed: undefined;
   expressions_skipped: undefined;
@@ -54,10 +61,14 @@ type Args<Name extends keyof Events> = Events[Name] extends undefined
   ? []
   : [properties: Events[Name]];
 
-/** 첫 방문일은 값이 없을 때만 쓴다. 저장소를 쓸 수 없으면 0 */
+/**
+ * 첫 방문 후 일수. 날짜는 **한국 시간(KST)** 기준이다. 기기 시간대와 상관없다.
+ * Amplitude 프로젝트 시간대(Asia/Seoul)와 같은 날짜로 세므로 리텐션 차트의 N일차와 맞는다.
+ * 첫 방문일은 값이 없을 때만 쓴다. 저장소를 쓸 수 없으면 0
+ */
 function daysSinceFirstVisit(): number {
   try {
-    const today = toDateKey(new Date());
+    const today = toKstDateKey(new Date());
     let first = window.localStorage.getItem(FIRST_VISIT_KEY);
     if (!first || !/^\d{4}-\d{2}-\d{2}$/.test(first)) {
       window.localStorage.setItem(FIRST_VISIT_KEY, today);

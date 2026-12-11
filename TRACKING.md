@@ -23,7 +23,7 @@
 
 | 공통 속성 | 값 | 설명 |
 |---|---|---|
-| `days_since_first_visit` | 0, 1, 2, … | 첫 방문한 날이 0. 첫 방문일은 `localStorage`의 `kkeujeokk:firstVisit` |
+| `days_since_first_visit` | 0, 1, 2, … | 첫 방문한 날이 0. 첫 방문일은 `localStorage`의 `kkeujeokk:firstVisit`. **날짜는 한국 시간(KST) 기준**이라 한국 시간 자정에 하루가 바뀌고, 기기 시간대와 상관없다 |
 | `is_internal` | `true` / `false` | 내부 트래픽 표시. 아래 3번 |
 | `referrer` | 도메인(예: `google.com`) | 첫 방문 때의 유입 경로. 직접 접속이면 없음. 아래 3-1 |
 | `utm_source` | 이름표(예: `instagram`) | 첫 방문 주소의 `?utm_source=` 값. 없으면 없음. 아래 3-1 |
@@ -73,9 +73,9 @@
 | `write_cta_clicked` | 홈 상단 버튼을 누를 때 | `source`(`home_card`), `state`(`not_written`/`written`) | `TodayCard` | 쓰기 진입 경로(8.2) |
 | `mood_selected` | 기분을 고를 때마다(해제는 없음) | `mood`: 1~5 | `MoodPicker` | — |
 | `input_started` | 입력창에 처음 한글·영문자가 들어올 때(페이지 로드당 1회) | `input_lang`(`ko`/`en`) | `DiaryForm` | 퍼널 3단계 |
-| `entry_submitted` | 제출 버튼을 누를 때 | `input_lang`(`ko`/`en`/`mixed`, 없으면 생략), `char_count`, `time_to_submit`(초, `input_started`가 없으면 생략) | `DiaryForm` | 퍼널 4단계 |
-| `correction_viewed` | 방금 제출한 첨삭 결과(1단계)가 보일 때(첨삭 1건당 1회) | `highlight_count` | `WriteScreen` | **메인 지표 "첫 일기 완성률", D1·D3 재작성률**, 퍼널 5단계 |
-| `correction_failed` | 첨삭 실패 안내가 보일 때 | `error_type`(`timeout`/`network`/`server`/`rate_limited`/`invalid_input`) | `DiaryForm` | 완성률이 낮은 이유 보기 |
+| `entry_submitted` | 제출 버튼을 누를 때 | `input_lang`(`ko`/`en`/`mixed`, 없으면 생략), `char_count`, `char_count_bucket`(`1_20`/`21_50`/`51_100`/`101_plus`), `mood`(1~5, 제출한 일기의 기분), `time_to_submit`(초, `input_started`가 없으면 생략) | `DiaryForm` | 퍼널 4단계 |
+| `correction_viewed` | 방금 제출한 첨삭 결과(1단계)가 보일 때(첨삭 1건당 1회) | `highlight_count`, `latency_ms`(첨삭 요청부터 응답까지, 밀리초) | `WriteScreen` | **메인 지표 "첫 일기 완성률", D1·D3 재작성률**, 퍼널 5단계 |
+| `correction_failed` | 첨삭 실패 안내가 보일 때 | `error_type`(`timeout`/`network`/`server`/`rate_limited`/`global_limit`/`invalid_input`), `latency_ms`(요청부터 실패까지, 밀리초) | `DiaryForm` | 실패율·실패 원인(AI 품질) |
 | `correction_rated` | 👍/👎를 누를 때마다(해제 포함) | `rating`(`up`/`down`/`none`) | `RatingButtons` | — |
 | `expressions_viewed` | 2단계(핵심 표현)가 보일 때(첨삭 1건당 1회) | — | `WriteScreen` | 퍼널 6단계 |
 | `expressions_skipped` | 2단계에서 "건너뛰기"를 누를 때(저장한 표현이 있어 "다음"이면 안 보냄) | — | `ExpressionPicker` | 퍼널 이탈 구분 |
@@ -109,8 +109,13 @@
 | 지표 | 계산 |
 |---|---|
 | 첫 일기 완성률 (메인) | `days_since_first_visit = 0`인 사용자 중 `correction_viewed`가 있는 수 ÷ `landing_viewed`가 있는 수 |
-| D1 재작성률 | 첫 방문일에 `correction_viewed`가 있는 사용자 중 `days_since_first_visit = 1`에 다시 있는 비율 |
-| D3 재작성률 | 같은 방식으로 `days_since_first_visit = 3` |
+| D1 재작성률 | 첫 방문일에 `correction_viewed`가 있는 사용자 중 `days_since_first_visit = 1`에 다시 있는 비율. **리텐션 차트**(시작: `correction_viewed` 중 `days_since_first_visit = 0`, 재방문: `correction_viewed`, 정확히 1일차)로 보고, **D1 퍼널**(1단계 `days_since_first_visit = 0`, 2단계 `= 1`, 전환 기간 2일)로 검증 |
+| D3 재작성률 | 같은 방식. 정확히 3일차, **D3 퍼널**(2단계 `= 3`, 전환 기간 4일). D1과 D3를 한 퍼널 단계로 묶지 않는다 |
+| 첨삭 응답 시간 | `correction_viewed.latency_ms`의 p50, p90 |
+| 첨삭 실패율 | `correction_failed` ÷ `entry_submitted`(이벤트 수) |
+| 실패 원인 | `correction_failed.error_type`별 비율(`rate_limited`는 IP당, `global_limit`은 서비스 전체) |
+| 기분 분포 | `entry_submitted.mood` |
+| 입력 길이 구간 | `entry_submitted.char_count_bucket` |
 | 퍼널 | `landing_viewed` → `question_viewed` → `input_started` → `entry_submitted` → `correction_viewed` → `expressions_viewed` → `expression_saved` |
 | 쓰기 진입 경로 | `write_cta_clicked`(`state = not_written`)와 `tab_clicked`(`tab = write`) 비교 |
 | CSAT 평균 | `review_submitted.csat` 평균 |
@@ -123,6 +128,7 @@
 ## 7. 확인하는 방법
 
 - **콘솔(로컬)**: `npm run dev`로 열고 브라우저 개발자 도구 Console에서 `[event]`로 시작하는 줄을 봅니다.
+- **시간대**: Amplitude 프로젝트 설정에서 시간대를 `Asia/Seoul`로 맞춥니다. 앱의 `days_since_first_visit`이 한국 시간 날짜이기 때문에, 이 설정이 달라지면 리텐션 차트의 N일차와 어긋납니다.
 - **Amplitude(프로덕션)**: 키를 설정하고 다시 배포한 뒤, `?internal=1`로 접속해 쓰면 `is_internal = true`로 들어옵니다. Amplitude의 사용자 활동(User Lookup)이나 실시간 보기에서 이벤트 이름과 속성이 위 표와 같은지 봅니다.
 - **표와 코드가 맞는지**: `npm test`의 `tests/events.test.ts`가 PRD 6.7, `Events` 타입, 화면 코드, 이 문서의 이벤트 이름이 서로 같은지 확인합니다.
 
