@@ -1,3 +1,10 @@
+## 디자인 규칙
+
+- UI 작업 전에 반드시 `DESIGN.md`를 먼저 읽을 것.
+- 여기 없는 색·간격·반경 값을 새로 만들지 말 것.
+
+(토큰은 `DESIGN.md` → `theme.css` → `app/globals.css`의 `@theme static` 블록으로 이어진다. 이름 대응표는 `PRD.md` 5.2.)
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
