@@ -10,6 +10,7 @@ import { CorrectionSummary } from "./CorrectionSummary";
 import { DiaryTitle } from "./DiaryTitle";
 import { ExpressionPicker } from "./ExpressionPicker";
 import { MoodIcon } from "./MoodIcon";
+import { ReviewPrompt } from "./ReviewPrompt";
 import { RatingButtons } from "./RatingButtons";
 import { TomorrowCard } from "./TomorrowCard";
 
@@ -76,6 +77,7 @@ export function AlreadyWritten({ entry }: { entry: DiaryEntry }) {
       {entry.expressions.length > 0 && <ExpressionPicker key={entry.date} entry={entry} />}
       <div className="band" />
       <TomorrowCard today={entry.date} location="today_view" />
+      <ReviewPrompt entry={entry} trigger="today_view" />
     </>
   );
 }

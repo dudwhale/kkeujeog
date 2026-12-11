@@ -1,5 +1,6 @@
 import type { Category } from "./category";
 import type { Mood } from "./mood";
+import type { Review } from "./review";
 
 export type QuestionType = "fact" | "feeling" | "pick";
 
@@ -35,6 +36,8 @@ export type DiaryEntry = Correction & {
   original: string;
   rating?: Rating;
   mood: Mood | null; // 고르지 않으면 null
+  writtenAt?: string; // 일기를 저장한 시각(ISO 8601). 이전 일기에는 없다.
+  review?: Review; // 다시 볼 때 만족도 평가(F5). 보내기 전에는 없다.
 };
 
 /** 날짜를 키로 모든 일기를 보관한다. 하루에 1개 */

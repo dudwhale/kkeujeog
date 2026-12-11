@@ -4,6 +4,7 @@ import type { Category } from "./category";
 import { dayNumber, toDateKey } from "./date";
 import type { InputLang } from "./input-lang";
 import type { Mood } from "./mood";
+import type { Csat, Level, PainPoint, ReviewTrigger } from "./review";
 import type { QuestionType, Rating } from "./types";
 
 export const FIRST_VISIT_KEY = "kkeujeokk:firstVisit";
@@ -34,6 +35,15 @@ type Events = {
   saved_search_used: undefined;
   saved_filter_used: { category: Category };
   tab_clicked: { tab: TabId };
+  review_prompt_shown: { trigger: ReviewTrigger; minutes_since_written?: number };
+  review_submitted: {
+    csat: Csat;
+    meaning_match?: Level;
+    self_efficacy?: Level;
+    pain_points: PainPoint[];
+    minutes_since_written?: number;
+  };
+  review_dismissed: { answered_count: number };
 };
 
 type Args<Name extends keyof Events> = Events[Name] extends undefined

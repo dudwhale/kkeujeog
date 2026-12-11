@@ -1,12 +1,19 @@
 import { toCategory } from "./category";
 import { isMood } from "./mood";
 import { findQuestion } from "./questions";
+import {
+  parseReview,
+  parseReviewPromptState,
+  type Review,
+  type ReviewPromptState,
+} from "./review";
 import type { DiaryEntry, DiaryStore, Expression, Rating, SavedExpression } from "./types";
 
 export const DIARIES_KEY = "kkeujeokk:diaries";
 /** 일기를 1건만 저장하던 이전 키 */
 export const LEGACY_DIARY_KEY = "kkeujeokk:diary";
 export const SAVED_KEY = "kkeujeokk:saved";
+export const REVIEW_PROMPT_KEY = "kkeujeokk:reviewPrompt";
 
 const listeners = new Set<() => void>();
 
@@ -101,6 +108,11 @@ function toDiaryEntry(value: unknown): DiaryEntry | null {
     mood: isMood(value.mood) ? value.mood : null, // 이전 일기에는 없다.
   };
   if (value.rating === "up" || value.rating === "down") entry.rating = value.rating;
+  if (isString(value.writtenAt) && !Number.isNaN(Date.parse(value.writtenAt))) {
+    entry.writtenAt = value.writtenAt;
+  }
+  const review = parseReview(value.review); // 읽을 수 없는 평가는 없는 것으로 본다.
+  if (review) entry.review = review;
   return entry;
 }
 
@@ -153,6 +165,23 @@ export function saveRating(date: string, rating: Rating | undefined): boolean {
   if (rating) next.rating = rating;
   else delete next.rating;
   return writeJson(DIARIES_KEY, { ...store, [date]: next });
+}
+
+/** 만족도 평가를 일기에 저장한다. 일기의 다른 값은 건드리지 않는다. 일기가 없으면 false */
+export function saveReview(date: string, review: Review): boolean {
+  const store = readStoreForWrite();
+  const current = store[date];
+  if (!isRecord(current)) return false;
+  return writeJson(DIARIES_KEY, { ...store, [date]: { ...current, review } });
+}
+
+/** 평가 모달을 띄운 기록. 읽을 수 없으면 한 번도 띄우지 않은 것으로 본다. */
+export function readReviewPrompt(): ReviewPromptState {
+  return parseReviewPromptState(readRaw(REVIEW_PROMPT_KEY));
+}
+
+export function writeReviewPrompt(state: ReviewPromptState): boolean {
+  return writeJson(REVIEW_PROMPT_KEY, state);
 }
 
 /** 이전 키의 일기를 날짜별 구조로 옮긴다. 저장에 성공한 뒤에만 이전 키를 지운다. */

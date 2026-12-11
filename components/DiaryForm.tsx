@@ -117,6 +117,7 @@ export function DiaryForm({ today, onComplete }: Props) {
       questionKo: question.ko,
       original,
       mood, // 기분은 기기에만 저장하고 AI에 보내지 않는다.
+      writtenAt: new Date().toISOString(), // 평가 이벤트의 minutes_since_written에 쓴다.
     });
   }
 

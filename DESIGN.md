@@ -177,6 +177,21 @@ components:
     rounded: "{rounded.md}"
     height: 40px
     padding: 16px
+  review-dialog:
+    backgroundColor: "{colors.background}"
+    textColor: "{colors.text-body}"
+    typography: "{typography.headline-md}"
+    rounded: "{rounded.xl}"
+    padding: 20px
+  rating-star:
+    textColor: "{colors.foreground}"
+    size: 32px
+    height: 44px
+    width: 44px
+  step-dot-selected:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.foreground}"
+    size: 16px
   swipe-delete:
     backgroundColor: "{colors.danger}"
     textColor: "{colors.on-danger}"
@@ -232,15 +247,15 @@ components:
 
 노란색은 하나뿐입니다. 색 이름이 아니라 역할로 부릅니다.
 
-- **primary (#ffe336):** 한 화면의 가장 중요한 동작(저장, 다음, 확인), 현재 탭 캡슐, 캘린더의 오늘 표시, 일기 속 핵심 표현을 칠하는 형광펜입니다. 모두 "지금 여기"를 뜻합니다. 그 위의 글자는 반드시 `on-primary`(#1b1b1e)입니다.
+- **primary (#ffe336):** 한 화면의 가장 중요한 동작(저장, 다음, 확인), 현재 탭 캡슐, 캘린더의 오늘 표시, 일기 속 핵심 표현을 칠하는 형광펜, 평가 모달에서 고른 별과 고른 점입니다. 모두 "지금 여기"를 뜻합니다. 그 위의 글자는 반드시 `on-primary`(#1b1b1e)입니다.
 - **primary-subtle (#fff8cf):** 고른 것의 은은한 바탕입니다. 선택한 기분, 연월 선택 시트의 선택 행, 좋아요 버튼, 선택한 날짜 칸에 씁니다. 비활성 primary 버튼 바탕으로도 쓰는데(#fff9d7), 이때 글자는 #d1d1d2로 흐리게 합니다.
 - **secondary (#efefef):** 보조 동작입니다("취소", "건너뛰기"). 글자는 `on-secondary`입니다.
 - **background / surface (#ffffff / #f8f8fa):** 바탕과 한 단계 낮은 영역입니다. 안내 박스, 질문 카드, 예문 박스, 구역 구분 띠, 라디오의 빈 원, 430px보다 넓은 화면에서 앱 영역 바깥 바탕이 surface입니다.
 - **글자 네 단계:** `foreground`(#111111, 제목·아이콘·고른 칩), `text-body`(#333333, 표현 이름·질문), `muted-foreground`(#717171, 뜻·날짜·개수·라벨), `placeholder`(#b3b3b3, 입력 안내와 개인정보 안내). 제목 글자는 순검정(#000)에 가깝게 씁니다.
 - **border (#d9d9d9):** 카드, 입력창, 칩, 카테고리 태그의 1px 테두리입니다. 선택한 카드와 입력 중인 검색창은 테두리가 `foreground` 쪽으로 진해집니다.
-- **inverse-surface (#333333):** 토스트("표현이 삭제되었어요!") 바탕이고 글자는 `on-inverse`(흰색)입니다.
+- **inverse-surface (#333333):** 토스트("표현이 삭제되었어요!", "고마워요! 더 좋은 끄적을 만들게요") 바탕이고 글자는 `on-inverse`(흰색)입니다.
 - **danger (#fd6868):** 스와이프해서 나오는 삭제 칸의 바탕이고 흰 휴지통 아이콘을 얹습니다. 삭제 말고는 쓰지 않습니다.
-- **overlay (#00000066):** 시트가 열릴 때 뒤 화면을 40% 어둡게 합니다.
+- **overlay (#00000066):** 시트와 평가 모달이 열릴 때 뒤 화면을 40% 어둡게 합니다.
 - **mood-\*:** 기분 얼굴 5단계입니다. Lucide 얼굴 아이콘의 색(선 색)으로 씁니다. 최고예요(파랑 #70aaff), 좋아요(초록 #79c884), 그저 그래요(회색 #b8bdc8), 별로예요(주황 #ffc170), 최악이에요(빨강 #fd6868). 기분 아이콘에서만 쓰고, 캘린더 날짜와 일기 제목 옆에도 같은 얼굴을 씁니다.
 
 ## Typography
@@ -280,7 +295,8 @@ components:
 
 - 눌러서 고르는 카드와 입력창은 `border` 테두리, 읽기만 하는 안내와 질문은 테두리 없는 `surface` 박스입니다.
 - 고른 카드는 테두리를 `foreground` 색으로 진하게 합니다(그림자나 색 채움 대신).
-- 위에 뜨는 것은 하단 시트(연월 선택, 안내)와 토스트뿐입니다. 시트는 `overlay`로 뒤를 가리고 위쪽 모서리를 24px 둥글게 하며 손잡이 막대를 둡니다. 토스트는 탭 바 바로 위에 뜹니다. 시트, 딤드, 토스트는 앱 영역 안에만 보입니다.
+- 위에 뜨는 것은 하단 시트(연월 선택, 안내), 가운데 모달(만족도 평가), 토스트뿐입니다. 시트는 `overlay`로 뒤를 가리고 위쪽 모서리를 24px 둥글게 하며 손잡이 막대를 둡니다. 모달도 `overlay`로 뒤를 가리지만 손잡이 막대 없이 모서리를 16px 둥글게 합니다. 토스트는 탭 바 바로 위에 뜹니다. 시트, 모달, 딤드, 토스트는 앱 영역 안에만 보입니다.
+- 모달에는 그림자도 `ring`도 쓰지 않습니다(shadcn `Dialog` 기본값의 `ring-1`을 지웁니다).
 - shadcn 기본 `Card`의 `shadow-xs`와 `ring-1`은 시안에 없으므로 쓰지 않습니다.
 
 ## Shapes
@@ -292,7 +308,8 @@ components:
 - **lg (12px):** 카드, 입력창, 안내 박스, 선택 행.
 - **xl (16px):** 탭 바의 현재 탭 캡슐.
 - **sheet (24px):** 하단 시트의 위쪽 모서리.
-- **full:** 완료 화면 그림의 노란 원, 라디오 버튼.
+- **xl (16px)**은 평가 모달의 모서리에도 씁니다.
+- **full:** 완료 화면 그림의 노란 원, 라디오 버튼, 평가의 점.
 - 캘린더의 오늘 표시는 20×20px 박스이고 모서리는 4px(`sm`)입니다.
 
 ## Components
@@ -300,17 +317,20 @@ components:
 shadcn 컴포넌트(`components/ui`)의 기본값은 시안과 다릅니다(버튼 높이 36px, 카드 그림자 등). 쓸 때 시안 값으로 덮어씁니다. Base UI 기반이라 `asChild` 대신 `render` prop을 씁니다.
 
 - **Button:** primary(노랑), secondary(옅은 회색) 두 종류가 시안에 있습니다. 비활성 primary는 옅은 노랑 바탕에 흐린 글자입니다. 링크 형태(`예시 답변 보기`, `되돌리기`)는 밑줄 글자입니다.
-- **Chip:** 카테고리 필터. 선택하면 `foreground` 바탕에 흰 글자입니다.
+- **Chip:** 카테고리 필터와 평가의 "아쉬웠던 점"(여러 개 선택). 선택하면 `foreground` 바탕에 흰 글자입니다.
 - **Input:** 검색창은 왼쪽 돋보기, 입력 중에는 오른쪽 지우기(X) 버튼과 진한 테두리입니다. 일기 입력창은 여러 줄이고 오른쪽 아래에 글자 수를 보여 줍니다.
 - **Card:** 고를 수 있는 질문 카드는 왼쪽 라디오 + 영어 질문 + 한국어 뜻 + "예시 답변 보기" 링크입니다. 표현 카드는 카테고리 태그, 영어 표현, 뜻, 오른쪽 펼침(V) 또는 북마크 아이콘입니다. 펼치면 예문 박스(핵심 표현은 형광펜)와 날짜가 나옵니다.
 - **Radio:** 질문 카드의 라디오는 지름 20px 원입니다. 선택하지 않으면 `surface` 바탕에 옅은 회색 테두리(`border` 60%)이고, 선택하면 `foreground` 색의 원 한가운데에 지름 9px의 흰 구멍이 있는 도넛 모양입니다. 카드 테두리도 함께 진해집니다.
-- **Bottom sheet:** 연월 선택과 오늘 일기 안내(ⓘ)가 같은 틀을 씁니다. 연월 선택은 두 열 목록에서 가운데 행이 `primary-subtle`로 칠해지고, 아래에 취소(secondary)와 확인(primary)이 나란히 있습니다. 안내 시트(`design/write-info.png`)는 손잡이 막대(32×4px), 가운데 제목(18px, 600), 항목 3개, 안내 박스, 확인(primary) 버튼입니다. 항목은 52px `primary-subtle` 원 안의 Lucide 아이콘(24px) + 제목(14px, 600, `text-body`) + 설명 2줄(13px, 줄 높이 18px, `muted-foreground`)이고, 항목 사이는 22px입니다. 안내 박스는 `surface` 바탕, 12px 모서리, 12px 글자 2줄을 가운데 정렬해 `placeholder` 색으로 씁니다. 둘 다 `overlay`가 뒤를 가립니다. shadcn `Dialog`는 가운데에 뜨는 창이라 시트에 쓰지 않고, 시트는 `Sheet`(`components/ui/sheet.tsx`)로 만듭니다.
+- **Bottom sheet:** 연월 선택과 오늘 일기 안내(ⓘ)가 같은 틀을 씁니다. 연월 선택은 두 열 목록에서 가운데 행이 `primary-subtle`로 칠해지고, 아래에 취소(secondary)와 확인(primary)이 나란히 있습니다. 안내 시트(`design/write-info.png`)는 손잡이 막대(32×4px), 가운데 제목(18px, 600), 항목 3개, 안내 박스, 확인(primary) 버튼입니다. 항목은 52px `primary-subtle` 원 안의 Lucide 아이콘(24px) + 제목(14px, 600, `text-body`) + 설명 2줄(13px, 줄 높이 18px, `muted-foreground`)이고, 항목 사이는 22px입니다. 안내 박스는 `surface` 바탕, 12px 모서리, 12px 글자 2줄을 가운데 정렬해 `placeholder` 색으로 씁니다. 둘 다 `overlay`가 뒤를 가립니다. shadcn `Dialog`는 가운데에 뜨는 창이라 시트에는 쓰지 않고(시트는 `Sheet`, `components/ui/sheet.tsx`), 만족도 평가 모달에만 씁니다.
 - **Calendar day:** 날짜 숫자 14px, 기분 아이콘 18px입니다. 오늘은 숫자를 20×20px, 모서리 4px의 `primary` 박스로 감쌉니다. 일기가 없는 날도 오늘까지는 눌러서 선택할 수 있고(`primary-subtle` 칸, 기분 아이콘 자리는 비움), 오늘 이후 날짜는 선택할 수 없습니다. 선택한 날에 일기가 없으면 아래 안내 박스에 "이 날은 끄적이지 않았어요."가 나옵니다.
 - **Swipe delete:** 카드를 왼쪽으로 밀면 47px 폭의 `danger` 칸이 나옵니다. 칸은 오른쪽 모서리만 12px 둥글고 왼쪽은 직각이며, 열린 카드의 오른쪽 모서리도 직각이 됩니다.
 - **Icons:** 아이콘은 `lucide-react` 하나만 씁니다(로고 `logo.png`만 예외). 선 굵기는 2 하나, 크기는 탭·머리글·평가·북마크 24px처럼 정해 둔 값, 색은 글자색(`currentColor`)입니다. 탭은 `House`·`PencilLine`·`Bookmark`·`User`, 머리글은 `Bell`·`Info`, 평가는 `ThumbsUp`·`ThumbsDown`, 검색은 `Search`·`CircleX`, 펼침과 달력 이동은 `ChevronDown`·`ChevronLeft`·`ChevronRight`, 삭제는 `Trash2`입니다. 북마크와 선택한 👍/👎만 `fill="currentColor"`로 채워 상태를 보여 줍니다.
 - **Mood icons:** 최고예요 `Laugh`, 좋아요 `Smile`, 그저 그래요 `Meh`, 별로예요 `Frown`, 최악이에요 `Angry`를 `mood-*` 색으로 씁니다. 달력 칸 18px, 제목 옆 20px, 선택·이미 쓴 일기 30px에서 모두 같은 아이콘입니다. "오늘은 이미 한 줄 일기를 끄적였어요" 화면에서 기분 아이콘과 라벨 사이는 8px입니다.
 - **Done illustration:** `PencilLine` 64px을 `primary` 배경 원 위에 둡니다.
-- **Toast:** 삭제 직후 "표현이 삭제되었어요!"와 `되돌리기` 링크.
+- **Review dialog (만족도 평가 및 리뷰):** 가운데에 뜨는 모달로 모서리 16px, 안쪽 여백 20px, 좌우 여백 20px입니다. 위에서부터 제목(18px, 600, 가운데), 질문 3~4개(질문 사이 24px), "보내기"(primary 버튼), "다음에 할게요"(글자 버튼)입니다. 질문 이름은 14px, 600, `text-body`이고 선택 질문은 뒤에 "(선택)"을 `muted-foreground`로 붙입니다. 내용이 길면 모달 안에서 스크롤합니다(최대 높이 화면의 85%). 모두 Lucide·역할 토큰만 씁니다.
+- **Rating star:** 44×44px 버튼 5개를 가운데에 두고 아이콘은 `Star` 32px입니다. 고른 별과 그 앞의 별은 `primary`로 채우고 `foreground` 선, 나머지는 비우고 `muted-foreground` 선입니다. 별 아래에 고른 라벨(13px, `muted-foreground`)을 보여 주며, 라벨 자리는 미리 잡아 높이가 변하지 않습니다.
+- **Step dots:** 폭을 3등분한 44px 높이 버튼 3개이고, 점(16px)을 2px 선(`border` 색)으로 잇습니다. 고른 점만 `primary` 바탕에 `foreground` 테두리이고, 나머지는 `background` 바탕에 `muted-foreground` 테두리입니다. 아래에 고른 라벨(13px, `muted-foreground`)을 보여 줍니다. 별과 점은 `radiogroup`으로 화살표 키로도 고를 수 있습니다.
+- **Toast:** 삭제 직후 "표현이 삭제되었어요!"와 `되돌리기` 링크. 평가를 보내면 "고마워요! 더 좋은 끄적을 만들게요"가 3초 뜹니다(링크 없음).
 - **Badge:** 시안에 없어서 현재 shadcn 기본값을 쓰되, 색은 이 문서의 역할 토큰으로 맞춥니다.
 
 ## Do's and Don'ts

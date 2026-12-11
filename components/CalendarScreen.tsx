@@ -11,6 +11,7 @@ import { AppHeader } from "./AppHeader";
 import { EntryDetail } from "./EntryDetail";
 import { MonthPickerSheet } from "./MonthPickerSheet";
 import { MoodIcon } from "./MoodIcon";
+import { ReviewPrompt } from "./ReviewPrompt";
 import { TodayCard } from "./TodayCard";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -169,6 +170,8 @@ export function CalendarScreen() {
         {entry ? (
           <div ref={detail} className="scroll-mt-4">
             <EntryDetail entry={entry} />
+            {/* 오늘 일기를 직접 눌러 열었을 때만. 홈은 선택 없이 시작하므로 저절로 열리지 않는다. */}
+            {entry.date === today && <ReviewPrompt entry={entry} trigger="calendar" />}
           </div>
         ) : (
           <p className="card-muted text-center text-sm text-fg-muted" aria-live="polite">
