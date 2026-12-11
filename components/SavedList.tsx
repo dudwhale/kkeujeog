@@ -237,7 +237,7 @@ export function SavedList() {
 
   return (
     <div className="page">
-      <AppHeader title="표현 노트" info="saved" />
+      <AppHeader title="표현 노트" />
 
       <div className="flex flex-col gap-4">
         <div className="relative">

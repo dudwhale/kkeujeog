@@ -3,14 +3,15 @@
 import { Bell, Info } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import { InfoSheet, type InfoTopic } from "./InfoSheet";
+import { InfoSheet } from "./InfoSheet";
 
 /**
  * 화면 맨 위 머리글.
  * title이 없으면 홈 머리글(로고와 알림), 있으면 가운데 제목과 안내 아이콘이다.
- * 안내 아이콘은 info 주제의 안내를 바텀시트로 연다. 알림은 아직 열리지 않아 눌러도 아무 일도 일어나지 않는다.
+ * info가 true이면 오른쪽에 안내 아이콘이 있고, 누르면 안내를 바텀시트로 연다. (오늘 일기 화면만 쓴다)
+ * 알림은 아직 열리지 않아 눌러도 아무 일도 일어나지 않는다.
  */
-export function AppHeader({ title, info }: { title?: string; info?: InfoTopic }) {
+export function AppHeader({ title, info }: { title?: string; info?: boolean }) {
   const [infoOpen, setInfoOpen] = useState(false);
 
   if (title) {
@@ -28,7 +29,7 @@ export function AppHeader({ title, info }: { title?: string; info?: InfoTopic })
             >
               <Info aria-hidden className="size-6" />
             </button>
-            <InfoSheet topic={info} open={infoOpen} onOpenChange={setInfoOpen} />
+            <InfoSheet open={infoOpen} onOpenChange={setInfoOpen} />
           </>
         )}
       </header>
