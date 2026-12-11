@@ -7,9 +7,7 @@ import { useNavLocked } from "@/lib/nav-lock";
 import { track, trackOnce } from "@/lib/track";
 import { NAV_ITEMS } from "./navigation";
 
-type Layout = "bottom" | "sidebar";
-
-function NavList({ layout }: { layout: Layout }) {
+function NavList() {
   const pathname = usePathname();
   const locked = useNavLocked();
 
@@ -49,7 +47,7 @@ function NavList({ layout }: { layout: Layout }) {
               aria-disabled={locked || undefined}
               onClick={(event) => {
                 if (locked) event.preventDefault();
-                else if (!active) track("tab_clicked", { tab: item.tab, layout });
+                else if (!active) track("tab_clicked", { tab: item.tab });
               }}
             >
               {content}
@@ -65,14 +63,8 @@ export function AppNav() {
   useEffect(() => trackOnce("landing_viewed"), []);
 
   return (
-    <>
-      <nav aria-label="주 메뉴" className="sidebar">
-        <p className="px-4 text-lg font-bold">끄적</p>
-        <NavList layout="sidebar" />
-      </nav>
-      <nav aria-label="주 메뉴" className="tabbar">
-        <NavList layout="bottom" />
-      </nav>
-    </>
+    <nav aria-label="주 메뉴" className="tabbar">
+      <NavList />
+    </nav>
   );
 }

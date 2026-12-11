@@ -33,7 +33,7 @@ type Events = {
   saved_list_viewed: undefined;
   saved_search_used: undefined;
   saved_filter_used: { category: Category };
-  tab_clicked: { tab: TabId; layout: "bottom" | "sidebar" };
+  tab_clicked: { tab: TabId };
 };
 
 type Args<Name extends keyof Events> = Events[Name] extends undefined
