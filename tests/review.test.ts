@@ -13,7 +13,8 @@ import {
   parseReviewPromptState,
   setCsat,
   toReview,
-  togglePainPoint,
+  choosePainPoint,
+  showsPainPoints,
   type ReviewPromptState,
 } from "@/lib/review";
 import {
@@ -116,7 +117,7 @@ describe("띄운 기록 저장", () => {
   it("평가를 일기에 저장하고, 새로 읽어도 남으며, 다른 값은 그대로다", () => {
     saveDiary(entry);
     saveDiary({ ...entry, date: "2026-12-10" });
-    const review = toReview({ ...EMPTY_DRAFT, csat: 2, meaningMatch: 1, painPoints: ["slow"] }, new Date("2026-12-11T02:00:00Z"))!;
+    const review = toReview({ ...EMPTY_DRAFT, csat: 2, meaningMatch: 1, painPoint: "hard_reason" }, new Date("2026-12-11T02:00:00Z"))!;
     expect(saveReview(TODAY, review)).toBe(true);
 
     const store = parseDiaries(data.get(DIARIES_KEY) ?? null);
@@ -152,49 +153,56 @@ describe("띄운 기록 저장", () => {
 });
 
 describe("평가 응답", () => {
-  it("Q1을 4점 이상으로 바꾸면 고른 아쉬운 점을 지운다", () => {
-    let draft = setCsat(EMPTY_DRAFT, 2);
-    draft = togglePainPoint(togglePainPoint(draft, "slow"), "awkward");
-    expect(draft.painPoints).toEqual(["awkward", "slow"]); // 목록 순서
-    expect(setCsat(draft, 3).painPoints).toEqual(["awkward", "slow"]);
-    expect(setCsat(draft, 4).painPoints).toEqual([]);
-    // 다시 3점 이하로 돌아가도 지운 값은 되살아나지 않는다.
-    expect(setCsat(setCsat(draft, 5), 1).painPoints).toEqual([]);
+  it("Q4는 Q1이 2점 이하일 때만 묻고, 3점 이상으로 바꾸면 고른 칩을 지운다", () => {
+    expect(showsPainPoints(1)).toBe(true);
+    expect(showsPainPoints(2)).toBe(true);
+    expect(showsPainPoints(3)).toBe(false);
+    expect(showsPainPoints(null)).toBe(false);
+
+    const draft = choosePainPoint(setCsat(EMPTY_DRAFT, 2), "too_hard");
+    expect(draft.painPoint).toBe("too_hard");
+    expect(setCsat(draft, 1).painPoint).toBe("too_hard");
+    expect(setCsat(draft, 3).painPoint).toBeNull();
+    // 다시 2점 이하로 돌아가도 지운 값은 되살아나지 않는다.
+    expect(setCsat(setCsat(draft, 5), 1).painPoint).toBeNull();
   });
 
-  it("칩을 한 번 더 누르면 해제된다", () => {
-    const draft = togglePainPoint(togglePainPoint(setCsat(EMPTY_DRAFT, 1), "etc"), "etc");
-    expect(draft.painPoints).toEqual([]);
+  it("Q4는 하나만 고른다. 다른 칩을 누르면 바뀌고, 같은 칩을 다시 누르면 해제된다", () => {
+    let draft = setCsat(EMPTY_DRAFT, 1);
+    draft = choosePainPoint(draft, "awkward_english");
+    draft = choosePainPoint(draft, "over_corrected");
+    expect(draft.painPoint).toBe("over_corrected");
+    expect(choosePainPoint(draft, "over_corrected").painPoint).toBeNull();
   });
 
   it("Q1이 없으면 보낼 수 없다", () => {
     expect(toReview({ ...EMPTY_DRAFT, meaningMatch: 3 }, new Date())).toBeNull();
   });
 
-  it("고른 질문만 담고, 4점 이상이면 아쉬운 점은 담지 않는다", () => {
+  it("고른 질문만 담고, 3점 이상이면 아쉬운 점은 담지 않는다", () => {
     const now = new Date("2026-12-11T03:00:00Z");
     expect(toReview(setCsat(EMPTY_DRAFT, 5), now)).toEqual({ csat: 5, reviewedAt: now.toISOString() });
-    expect(toReview({ ...setCsat(EMPTY_DRAFT, 4), selfEfficacy: 3, painPoints: ["slow"] }, now)).toEqual({
-      csat: 4,
+    expect(toReview({ ...setCsat(EMPTY_DRAFT, 3), selfEfficacy: 3, painPoint: "etc" }, now)).toEqual({
+      csat: 3,
       selfEfficacy: 3,
       reviewedAt: now.toISOString(),
     });
-    expect(toReview({ ...setCsat(EMPTY_DRAFT, 3), painPoints: ["etc"] }, now)?.painPoints).toEqual(["etc"]);
+    expect(toReview({ ...setCsat(EMPTY_DRAFT, 2), painPoint: "etc" }, now)?.painPoints).toEqual(["etc"]);
   });
 
   it("닫기 전에 답한 질문 수를 센다", () => {
     expect(answeredCount(EMPTY_DRAFT)).toBe(0);
     expect(answeredCount(setCsat(EMPTY_DRAFT, 2))).toBe(1);
     expect(answeredCount({ ...setCsat(EMPTY_DRAFT, 2), meaningMatch: 1, selfEfficacy: 2 })).toBe(3);
-    expect(answeredCount(togglePainPoint({ ...setCsat(EMPTY_DRAFT, 2), meaningMatch: 1, selfEfficacy: 2 }, "slow"))).toBe(4);
+    expect(answeredCount(choosePainPoint({ ...setCsat(EMPTY_DRAFT, 2), meaningMatch: 1, selfEfficacy: 2 }, "etc"))).toBe(4);
     expect(answeredCount({ ...EMPTY_DRAFT, meaningMatch: 3 })).toBe(1); // Q1 없이 선택 질문만 답한 경우
   });
 
   it("저장된 평가에서 쓸 수 있는 값만 읽는다", () => {
-    expect(parseReview({ csat: 3, meaningMatch: 5, selfEfficacy: 2, painPoints: ["slow", "nope"], reviewedAt: "t" })).toEqual({
+    expect(parseReview({ csat: 3, meaningMatch: 5, selfEfficacy: 2, painPoints: ["nope", "too_easy", "etc"], reviewedAt: "t" })).toEqual({
       csat: 3,
       selfEfficacy: 2,
-      painPoints: ["slow"],
+      painPoints: ["too_easy"], // 하나만 읽는다
       reviewedAt: "t",
     });
     expect(parseReview({ csat: 0, reviewedAt: "t" })).toBeUndefined();

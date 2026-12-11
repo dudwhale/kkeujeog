@@ -2,13 +2,19 @@
 
 export type Csat = 1 | 2 | 3 | 4 | 5;
 export type Level = 1 | 2 | 3;
-export type PainPoint = "awkward" | "reason_hard" | "question" | "slow" | "etc";
+export type PainPoint =
+  | "awkward_english"
+  | "over_corrected"
+  | "hard_reason"
+  | "too_easy"
+  | "too_hard"
+  | "etc";
 
 export type Review = {
   csat: Csat;
   meaningMatch?: Level;
   selfEfficacy?: Level;
-  painPoints?: PainPoint[];
+  painPoints?: PainPoint[]; // Q4는 하나만 고르므로 0~1개
   reviewedAt: string; // ISO 8601
 };
 
@@ -29,7 +35,7 @@ export const REVIEW_TOAST_MS = 3000;
 export const REVIEW_TOAST_TEXT = "고마워요! 더 좋은 끄적을 만들게요";
 
 /** Q1이 이 점수 이하일 때만 Q4(아쉬웠던 점)를 묻는다. */
-export const PAIN_POINT_MAX_CSAT = 3;
+export const PAIN_POINT_MAX_CSAT = 2;
 
 export const CSAT_OPTIONS: { value: Csat; label: string }[] = [
   { value: 1, label: "별로예요" },
@@ -52,10 +58,11 @@ export const SELF_EFFICACY_OPTIONS: { value: Level; label: string }[] = [
 ];
 
 export const PAIN_POINT_OPTIONS: { value: PainPoint; label: string }[] = [
-  { value: "awkward", label: "첨삭이 어색해요" },
-  { value: "reason_hard", label: "이유가 어려워요" },
-  { value: "question", label: "질문이 별로예요" },
-  { value: "slow", label: "오래 기다렸어요" },
+  { value: "awkward_english", label: "어색한 영어" },
+  { value: "over_corrected", label: "과한 수정" },
+  { value: "hard_reason", label: "어려운 설명" },
+  { value: "too_easy", label: "너무 쉬운 표현" },
+  { value: "too_hard", label: "너무 어려운 표현" },
   { value: "etc", label: "기타" },
 ];
 
@@ -101,8 +108,8 @@ export function parseReview(value: unknown): Review | undefined {
   if (isLevel(data.meaningMatch)) review.meaningMatch = data.meaningMatch;
   if (isLevel(data.selfEfficacy)) review.selfEfficacy = data.selfEfficacy;
   if (Array.isArray(data.painPoints)) {
-    const points = data.painPoints.filter(isPainPoint);
-    if (points.length > 0) review.painPoints = points;
+    const point = data.painPoints.find(isPainPoint); // 하나만 고르는 질문이다.
+    if (point) review.painPoints = [point];
   }
   return review;
 }
@@ -147,14 +154,14 @@ export type ReviewDraft = {
   csat: Csat | null;
   meaningMatch: Level | null;
   selfEfficacy: Level | null;
-  painPoints: PainPoint[];
+  painPoint: PainPoint | null; // Q4는 하나만 고른다.
 };
 
 export const EMPTY_DRAFT: ReviewDraft = {
   csat: null,
   meaningMatch: null,
   selfEfficacy: null,
-  painPoints: [],
+  painPoint: null,
 };
 
 export const showsPainPoints = (csat: Csat | null): boolean =>
@@ -162,27 +169,21 @@ export const showsPainPoints = (csat: Csat | null): boolean =>
 
 /** Q1을 바꿀 때. 4점 이상이 되면 Q4의 값을 지운다. */
 export function setCsat(draft: ReviewDraft, csat: Csat): ReviewDraft {
-  return { ...draft, csat, painPoints: showsPainPoints(csat) ? draft.painPoints : [] };
+  return { ...draft, csat, painPoint: showsPainPoints(csat) ? draft.painPoint : null };
 }
 
-/** 칩을 켜고 끈다. 순서는 목록 순서로 유지한다. */
-export function togglePainPoint(draft: ReviewDraft, point: PainPoint): ReviewDraft {
-  const chosen = new Set(draft.painPoints);
-  if (chosen.has(point)) chosen.delete(point);
-  else chosen.add(point);
-  return {
-    ...draft,
-    painPoints: PAIN_POINT_OPTIONS.map((option) => option.value).filter((value) => chosen.has(value)),
-  };
+/** 칩 하나를 고른다. 고른 칩을 다시 누르면 해제한다. */
+export function choosePainPoint(draft: ReviewDraft, point: PainPoint): ReviewDraft {
+  return { ...draft, painPoint: draft.painPoint === point ? null : point };
 }
 
-/** 닫기 전에 답한 질문 수(0~4). Q4는 칩을 하나 이상 골랐을 때만 센다. */
+/** 닫기 전에 답한 질문 수(0~4). Q4는 칩을 골랐을 때만 센다. */
 export function answeredCount(draft: ReviewDraft): number {
   return (
     (draft.csat !== null ? 1 : 0) +
     (draft.meaningMatch !== null ? 1 : 0) +
     (draft.selfEfficacy !== null ? 1 : 0) +
-    (showsPainPoints(draft.csat) && draft.painPoints.length > 0 ? 1 : 0)
+    (showsPainPoints(draft.csat) && draft.painPoint !== null ? 1 : 0)
   );
 }
 
@@ -192,6 +193,6 @@ export function toReview(draft: ReviewDraft, now: Date): Review | null {
   const review: Review = { csat: draft.csat, reviewedAt: now.toISOString() };
   if (draft.meaningMatch !== null) review.meaningMatch = draft.meaningMatch;
   if (draft.selfEfficacy !== null) review.selfEfficacy = draft.selfEfficacy;
-  if (showsPainPoints(draft.csat) && draft.painPoints.length > 0) review.painPoints = draft.painPoints;
+  if (showsPainPoints(draft.csat) && draft.painPoint !== null) review.painPoints = [draft.painPoint];
   return review;
 }

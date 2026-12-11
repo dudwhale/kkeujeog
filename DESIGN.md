@@ -182,16 +182,17 @@ components:
     textColor: "{colors.text-body}"
     typography: "{typography.headline-md}"
     rounded: "{rounded.xl}"
-    padding: 20px
+    padding: 16px
   rating-star:
-    textColor: "{colors.foreground}"
-    size: 32px
+    backgroundColor: "{colors.primary}"
+    size: 40px
     height: 44px
     width: 44px
-  step-dot-selected:
+  choice-icon-selected:
     backgroundColor: "{colors.primary}"
-    textColor: "{colors.foreground}"
-    size: 16px
+    textColor: "{colors.text-body}"
+    rounded: "{rounded.full}"
+    size: 40px
   swipe-delete:
     backgroundColor: "{colors.danger}"
     textColor: "{colors.on-danger}"
@@ -247,7 +248,7 @@ components:
 
 노란색은 하나뿐입니다. 색 이름이 아니라 역할로 부릅니다.
 
-- **primary (#ffe336):** 한 화면의 가장 중요한 동작(저장, 다음, 확인), 현재 탭 캡슐, 캘린더의 오늘 표시, 일기 속 핵심 표현을 칠하는 형광펜, 평가 모달에서 고른 별과 고른 점입니다. 모두 "지금 여기"를 뜻합니다. 그 위의 글자는 반드시 `on-primary`(#1b1b1e)입니다.
+- **primary (#ffe336):** 한 화면의 가장 중요한 동작(저장, 다음, 확인), 현재 탭 캡슐, 캘린더의 오늘 표시, 일기 속 핵심 표현을 칠하는 형광펜, 평가 모달에서 고른 별과 고른 아이콘 원입니다. 모두 "지금 여기"를 뜻합니다. 그 위의 글자는 반드시 `on-primary`(#1b1b1e)입니다.
 - **primary-subtle (#fff8cf):** 고른 것의 은은한 바탕입니다. 선택한 기분, 연월 선택 시트의 선택 행, 좋아요 버튼, 선택한 날짜 칸에 씁니다. 비활성 primary 버튼 바탕으로도 쓰는데(#fff9d7), 이때 글자는 #d1d1d2로 흐리게 합니다.
 - **secondary (#efefef):** 보조 동작입니다("취소", "건너뛰기"). 글자는 `on-secondary`입니다.
 - **background / surface (#ffffff / #f8f8fa):** 바탕과 한 단계 낮은 영역입니다. 안내 박스, 질문 카드, 예문 박스, 구역 구분 띠, 라디오의 빈 원, 430px보다 넓은 화면에서 앱 영역 바깥 바탕이 surface입니다.
@@ -309,7 +310,7 @@ components:
 - **xl (16px):** 탭 바의 현재 탭 캡슐.
 - **sheet (24px):** 하단 시트의 위쪽 모서리.
 - **xl (16px)**은 평가 모달의 모서리에도 씁니다.
-- **full:** 완료 화면 그림의 노란 원, 라디오 버튼, 평가의 점.
+- **full:** 완료 화면 그림의 노란 원, 라디오 버튼, 평가의 아이콘 원.
 - 캘린더의 오늘 표시는 20×20px 박스이고 모서리는 4px(`sm`)입니다.
 
 ## Components
@@ -327,9 +328,10 @@ shadcn 컴포넌트(`components/ui`)의 기본값은 시안과 다릅니다(버�
 - **Icons:** 아이콘은 `lucide-react` 하나만 씁니다(로고 `logo.png`만 예외). 선 굵기는 2 하나, 크기는 탭·머리글·평가·북마크 24px처럼 정해 둔 값, 색은 글자색(`currentColor`)입니다. 탭은 `House`·`PencilLine`·`Bookmark`·`User`, 머리글은 `Bell`·`Info`, 평가는 `ThumbsUp`·`ThumbsDown`, 검색은 `Search`·`CircleX`, 펼침과 달력 이동은 `ChevronDown`·`ChevronLeft`·`ChevronRight`, 삭제는 `Trash2`입니다. 북마크와 선택한 👍/👎만 `fill="currentColor"`로 채워 상태를 보여 줍니다.
 - **Mood icons:** 최고예요 `Laugh`, 좋아요 `Smile`, 그저 그래요 `Meh`, 별로예요 `Frown`, 최악이에요 `Angry`를 `mood-*` 색으로 씁니다. 달력 칸 18px, 제목 옆 20px, 선택·이미 쓴 일기 30px에서 모두 같은 아이콘입니다. "오늘은 이미 한 줄 일기를 끄적였어요" 화면에서 기분 아이콘과 라벨 사이는 8px입니다.
 - **Done illustration:** `PencilLine` 64px을 `primary` 배경 원 위에 둡니다.
-- **Review dialog (만족도 평가 및 리뷰):** 가운데에 뜨는 모달로 모서리 16px, 안쪽 여백 20px, 좌우 여백 20px입니다. 위에서부터 제목(18px, 600, 가운데), 질문 3~4개(질문 사이 24px), "보내기"(primary 버튼), "다음에 할게요"(글자 버튼)입니다. 질문 이름은 14px, 600, `text-body`이고 선택 질문은 뒤에 "(선택)"을 `muted-foreground`로 붙입니다. 내용이 길면 모달 안에서 스크롤합니다(최대 높이 화면의 85%). 모두 Lucide·역할 토큰만 씁니다.
-- **Rating star:** 44×44px 버튼 5개를 가운데에 두고 아이콘은 `Star` 32px입니다. 고른 별과 그 앞의 별은 `primary`로 채우고 `foreground` 선, 나머지는 비우고 `muted-foreground` 선입니다. 별 아래에 고른 라벨(13px, `muted-foreground`)을 보여 주며, 라벨 자리는 미리 잡아 높이가 변하지 않습니다.
-- **Step dots:** 폭을 3등분한 44px 높이 버튼 3개이고, 점(16px)을 2px 선(`border` 색)으로 잇습니다. 고른 점만 `primary` 바탕에 `foreground` 테두리이고, 나머지는 `background` 바탕에 `muted-foreground` 테두리입니다. 아래에 고른 라벨(13px, `muted-foreground`)을 보여 줍니다. 별과 점은 `radiogroup`으로 화살표 키로도 고를 수 있습니다.
+- **Review dialog (만족도 평가 및 리뷰):** 가운데에 뜨는 모달로 시안 `design/write-feedback.png`, `write-feedback-bad.png`를 따릅니다. 390px에서 폭 326px(좌우 32px), 모서리 16px, 안쪽 여백 16px(위 23px)입니다. 위에서부터 제목(18px, 600, 가운데), 별, (Q4 박스), 질문 2개(14px, `text-body`, 가운데), "보내기"(primary, 높이 40px), "다음에 할게요"(글자 버튼)입니다. 내용이 길면 모달 안에서 스크롤합니다(최대 높이 화면의 85%). 모두 Lucide·역할 토큰만 씁니다.
+- **Rating star:** 44×44px 버튼 5개를 가운데에 두고 별은 `Star` 40px입니다. 테두리 없이 색만 채웁니다. 고른 별과 그 앞의 별은 `primary`, 나머지는 `secondary`입니다. 별 아래에 글자는 없습니다(점수 라벨은 스크린리더용).
+- **Icon choice:** 질문 아래에 3열로 지름 40px 원과 라벨(13px, `muted-foreground`)을 둡니다. 원 안은 Lucide 아이콘 24px입니다. 고르지 않은 원은 `secondary` 바탕에 `muted-foreground` 아이콘, 고른 원은 `primary` 바탕에 `text-body` 아이콘입니다. 별과 원은 `radiogroup`으로 화살표 키로도 고릅니다.
+- **Pain-point box:** 평점 2 이하일 때만 별 아래에 나오는 `surface` 박스(모서리 12px)입니다. 제목은 14px `muted-foreground`, 칩은 높이 28px·모서리 6px·글자 12px·간격 6px이며 `background` 바탕, 선택하면 `foreground` 바탕에 흰 글자입니다. 하나만 고릅니다.
 - **Toast:** 삭제 직후 "표현이 삭제되었어요!"와 `되돌리기` 링크. 평가를 보내면 "고마워요! 더 좋은 끄적을 만들게요"가 3초 뜹니다(링크 없음).
 - **Badge:** 시안에 없어서 현재 shadcn 기본값을 쓰되, 색은 이 문서의 역할 토큰으로 맞춥니다.
 
