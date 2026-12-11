@@ -77,7 +77,7 @@ export function InfoSheet({
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        className="max-h-[85dvh] gap-0 rounded-t-3xl border-t-0 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-none sm:mx-auto sm:max-w-md"
+        className="max-h-[85dvh] gap-0 rounded-t-3xl border-t-0 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-none"
       >
         <div aria-hidden className="mx-auto h-1 w-10 shrink-0 rounded-full bg-fg" />
         <SheetTitle className="mt-6 text-center text-lg font-semibold">{title}</SheetTitle>

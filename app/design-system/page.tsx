@@ -42,7 +42,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 export default function DesignSystemPage() {
   return (
-    <div className="page page-wide">
+    <div className="page">
       <h1 className="headline">디자인 시스템</h1>
       <p className="hint">
         shadcn/ui 컴포넌트를 variant와 상태별로 모아 둔 페이지입니다. hover, focus, active는 직접 마우스를
@@ -101,7 +101,7 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section title="Input">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4">
           <Row label="default (placeholder)">
             <Input placeholder="오늘 있었던 일을 적어 보세요" aria-label="기본" />
           </Row>
@@ -155,7 +155,7 @@ export default function DesignSystemPage() {
       </Section>
 
       <Section title="Card">
-        <div className="grid items-start gap-4 sm:grid-cols-2">
+        <div className="grid items-start gap-4">
           <Card>
             <CardHeader>
               <CardTitle>기본 카드</CardTitle>
@@ -209,7 +209,7 @@ export default function DesignSystemPage() {
         <Row label="입력 폼 포함">
           <Dialog>
             <DialogTrigger render={<Button />}>폼 열기</DialogTrigger>
-            <DialogContent className="sm:max-w-sm">
+            <DialogContent>
               <form className="grid gap-6">
                 <DialogHeader>
                   <DialogTitle>표현 이름 바꾸기</DialogTitle>
