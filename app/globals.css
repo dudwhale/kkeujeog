@@ -44,7 +44,7 @@
   --token-radius: 0.5rem; /* 버튼, 칩 */
   --token-radius-card: 0.75rem; /* 카드, 입력창, 안내 박스 */
   --layout-app-max: 430px; /* 앱 영역 최대 폭. 더 넓은 화면에서는 가운데에 두고 바깥은 surface */
-  --token-tabbar-height: 4rem;
+  --token-tabbar-height: 4.0625rem; /* 65px: 위 여백 8px + 캡슐 50px + 아래 7px */
   --token-icon-size: 24px;
   --token-icon-stroke: 2;
   --background: oklch(1 0 0);
@@ -173,12 +173,12 @@
   }
 
   .page {
-    @apply flex w-full flex-col gap-6 px-4 pt-4 pb-10;
+    @apply flex w-full flex-col gap-6 px-5 pt-4 pb-10;
   }
 
   /* 구역 사이의 옅은 회색 띠. 화면 폭을 꽉 채운다. */
   .band {
-    @apply -mx-4 -mb-2 h-2 shrink-0 bg-surface;
+    @apply -mx-5 -mb-2 h-2 shrink-0 bg-surface;
   }
 
   .tabbar {
@@ -204,8 +204,9 @@
     @apply min-w-11 flex-1;
   }
 
+  /* 탭 바 위쪽 선에서 캡슐까지 8px */
   .tabbar .nav-item {
-    @apply flex h-full items-center justify-center;
+    @apply flex h-full items-start justify-center pt-2;
   }
 
   /* 하단 탭 바: 현재 탭은 아이콘과 글자를 함께 노란 캡슐로 감싼다. */
@@ -253,7 +254,7 @@
 
   /* 화면 첫머리의 안내 문장 */
   .headline {
-    @apply text-[22px] leading-[1.4] font-medium;
+    @apply text-[22px] leading-[1.4] font-semibold;
   }
 
   /* 구역 제목: 일기 제목, 오늘의 질문들 */
@@ -338,18 +339,17 @@
     @apply border-primary bg-primary-subtle;
   }
 
-  /* 질문 카드의 라디오: 비어 있으면 옅은 회색 원, 고르면 검은 원 안에 점 */
+  /* 질문 카드의 라디오(20px): 비어 있으면 옅은 회색 원, 고르면 검은 원 한가운데에 흰 구멍(지름 9px) */
   .radio {
-    @apply size-5 shrink-0 appearance-none rounded-full border border-line bg-surface;
+    @apply size-5 shrink-0 appearance-none rounded-full border border-line/60 bg-surface;
   }
 
   .radio:checked {
     border-color: var(--token-color-fg);
     background: radial-gradient(
       circle,
-      var(--token-color-fg) 0 3px,
-      var(--token-color-bg) 3.5px 5.5px,
-      var(--token-color-fg) 6px
+      var(--token-color-bg) 0 4.25px,
+      var(--token-color-fg) 4.75px
     );
   }
 
@@ -418,7 +418,7 @@
 
   /* 화면 아래 알림. 하단 탭 바 위에 띄운다. */
   .toast {
-    @apply fixed inset-x-4 z-20 mx-auto flex min-h-10 max-w-[calc(var(--layout-app-max)-2rem)] items-center justify-between gap-3 rounded-box bg-inverse px-4 text-sm font-semibold text-bg;
+    @apply fixed inset-x-5 z-20 mx-auto flex min-h-10 max-w-[calc(var(--layout-app-max)-2.5rem)] items-center justify-between gap-3 rounded-box bg-inverse px-4 text-sm font-semibold text-bg;
     bottom: calc(var(--token-tabbar-height) + env(safe-area-inset-bottom) + var(--token-space) * 3);
   }
 

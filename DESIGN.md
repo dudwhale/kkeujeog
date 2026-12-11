@@ -29,7 +29,7 @@ typography:
   headline-lg:
     fontFamily: "Pretendard Variable, Pretendard, -apple-system, BlinkMacSystemFont, Apple SD Gothic Neo, Malgun Gothic, Roboto, sans-serif"
     fontSize: 22px
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.4
   headline-md:
     fontFamily: "Pretendard Variable, Pretendard, -apple-system, BlinkMacSystemFont, Apple SD Gothic Neo, Malgun Gothic, Roboto, sans-serif"
@@ -78,10 +78,10 @@ spacing:
   md: 16px
   lg: 24px
   xl: 32px
-  page-gutter: 16px
+  page-gutter: 20px
   card-padding: 16px
   touch-target: 44px
-  tabbar-height: 64px
+  tabbar-height: 65px
   app-max: 430px
 rounded:
   sm: 4px
@@ -247,7 +247,7 @@ components:
 
 폰트는 **Pretendard**입니다. 한글과 영문 모두 같은 서체로 읽히고, 영어 표현("night person")과 한국어 뜻이 한 줄에 같이 나와도 어색하지 않습니다. 폰트가 없는 환경에서는 시스템 폰트(`-apple-system`, Apple SD Gothic Neo, Malgun Gothic)로 대신합니다. 줄바꿈은 `word-break: keep-all`로 단어 단위를 지킵니다. 자간은 모든 글자에 -0.4%(`letter-spacing: -0.004em`) 하나를 씁니다.
 
-- **headline-lg (22px, 500):** 화면 첫머리의 안내 문장("한국어로 한 줄만 써도 오늘의 영어 일기가 돼요").
+- **headline-lg (22px, 600):** 화면 첫머리의 안내 문장("한국어로 한 줄만 써도 오늘의 영어 일기가 돼요")과 일기 제목("12월 9일 수요일의 일기").
 - **headline-md (18px, 600):** 가운데 화면 제목("표현 노트"), 구역 제목("오늘의 질문들", "2026년 12월").
 - **title-md (16px, 600):** 질문 카드의 영어 질문, 홈 버튼.
 - **body-md (16px, 400):** 일기 본문, 고친 문장(줄 높이 24px), 입력 앞의 이름("오늘 기분은 어때요?", "일기 작성"), 입력창 글자. 입력창은 시안이 14px이지만 16px 아래로 내리지 않습니다. iOS가 입력할 때 화면을 확대합니다.
@@ -256,7 +256,7 @@ components:
 - **label-md (13px, 400):** 칩, 상자 안팎의 이름표("질문", "고친 이유", "첨삭이 어땠나요?"), 핵심 표현 카드의 뜻, 표현 노트의 예문.
 - **label-sm (10px, 500):** 탭 바 라벨.
 - **caption (12px, 400):** 글자 수(0/200자), 카테고리 태그, 표현 노트의 뜻과 날짜와 개수, "예시 답변 보기", 기분 라벨.
-- **calendar:** 요일 12px, 날짜 숫자 14px(오늘은 20×20px 노랑 원), 연월 18px(표현 노트의 연월은 16px).
+- **calendar:** 요일 12px, 날짜 숫자 14px(오늘은 20×20px, 모서리 4px의 노랑 박스), 연월 18px(표현 노트의 연월은 16px).
 
 시안의 글자 크기는 시안 이미지의 글자 폭을 같은 글꼴로 잰 값에 맞춘 것입니다. 화면 제목을 뺀 대부분의 본문은 14px 안팎이고, 16px 이상은 제목과 버튼, 일기 본문에만 씁니다.
 
@@ -266,10 +266,10 @@ components:
 
 간격의 기본 단위는 4px입니다. 시안 기준으로 정리하면 이렇습니다.
 
-- 화면 좌우 여백은 16px, 카드 안쪽 여백도 16px입니다.
+- 화면 좌우 여백은 20px, 카드 안쪽 여백은 16px입니다. 구역 구분 띠는 이 여백을 뚫고 화면 폭을 꽉 채웁니다.
 - 카드와 카드 사이는 8~10px, 구역 사이는 24~32px입니다. 구역을 가르는 옅은 회색 띠(divider)는 높이 8px이고, 그 아래 간격은 16px입니다.
 - 버튼은 화면 폭을 꽉 채우는 CTA(높이 48px)와 글자 길이만큼의 인라인 버튼(높이 40px) 두 가지입니다. 칩은 높이 32px이고 한 줄로 두고 넘치면 가로로 스크롤합니다(스크롤 막대는 숨깁니다).
-- 하단 탭 바는 높이 64px이고, 현재 탭 캡슐은 56×50px입니다. 내비게이션은 화면 폭과 상관없이 이 하단 탭 바 하나입니다.
+- 하단 탭 바는 높이 65px입니다. 위쪽 선에서 캡슐까지 8px, 캡슐 50px, 아래 7px이고, 현재 탭 캡슐은 56×50px입니다. 내비게이션은 화면 폭과 상관없이 이 하단 탭 바 하나입니다.
 - 앱 영역은 최대 430px(`app-max`)이고 가운데에 둡니다. 브레이크포인트, 사이드바, 넓은 화면용 틀과 콘텐츠 폭, 2열 배치는 없습니다.
 - 화면에 고정된 요소(하단 탭 바, 시트, 딤드, 토스트)는 브라우저 전체 폭이 아니라 앱 영역 안에 맞춥니다. PC에서도 앱 영역 밖으로 넓게 펼쳐지지 않습니다.
 - 손가락으로 누르는 요소는 높이와 너비를 44px 이상으로 둡니다. 시안의 칩(32px)은 눈에 보이는 크기이고, 누를 수 있는 영역은 44px까지 넓힙니다.
@@ -303,11 +303,12 @@ shadcn 컴포넌트(`components/ui`)의 기본값은 시안과 다릅니다(버�
 - **Chip:** 카테고리 필터. 선택하면 `foreground` 바탕에 흰 글자입니다.
 - **Input:** 검색창은 왼쪽 돋보기, 입력 중에는 오른쪽 지우기(X) 버튼과 진한 테두리입니다. 일기 입력창은 여러 줄이고 오른쪽 아래에 글자 수를 보여 줍니다.
 - **Card:** 고를 수 있는 질문 카드는 왼쪽 라디오 + 영어 질문 + 한국어 뜻 + "예시 답변 보기" 링크입니다. 표현 카드는 카테고리 태그, 영어 표현, 뜻, 오른쪽 펼침(V) 또는 북마크 아이콘입니다. 펼치면 예문 박스(핵심 표현은 형광펜)와 날짜가 나옵니다.
+- **Radio:** 질문 카드의 라디오는 지름 20px 원입니다. 선택하지 않으면 `surface` 바탕에 옅은 회색 테두리(`border` 60%)이고, 선택하면 `foreground` 색의 원 한가운데에 지름 9px의 흰 구멍이 있는 도넛 모양입니다. 카드 테두리도 함께 진해집니다.
 - **Bottom sheet:** 연월 선택과 안내(ⓘ)가 같은 틀을 씁니다. 연월 선택은 두 열 목록에서 가운데 행이 `primary-subtle`로 칠해지고, 아래에 취소(secondary)와 확인(primary)이 나란히 있습니다. 안내 시트는 제목, 한 줄 요약, 항목 목록, 확인(primary) 버튼입니다. 둘 다 `overlay`가 뒤를 가립니다. shadcn `Dialog`는 가운데에 뜨는 창이라 시트에 쓰지 않고, 시트는 `Sheet`(`components/ui/sheet.tsx`)로 만듭니다.
 - **Calendar day:** 날짜 숫자 14px, 기분 아이콘 18px입니다. 오늘은 숫자를 20×20px, 모서리 4px의 `primary` 박스로 감쌉니다.
 - **Swipe delete:** 카드를 왼쪽으로 밀면 47px 폭의 `danger` 칸이 나옵니다. 칸은 오른쪽 모서리만 12px 둥글고 왼쪽은 직각이며, 열린 카드의 오른쪽 모서리도 직각이 됩니다.
 - **Icons:** 아이콘은 `lucide-react` 하나만 씁니다(로고 `logo.png`만 예외). 선 굵기는 2 하나, 크기는 탭·머리글·평가·북마크 24px처럼 정해 둔 값, 색은 글자색(`currentColor`)입니다. 탭은 `House`·`PencilLine`·`Bookmark`·`User`, 머리글은 `Bell`·`Info`, 평가는 `ThumbsUp`·`ThumbsDown`, 검색은 `Search`·`CircleX`, 펼침과 달력 이동은 `ChevronDown`·`ChevronLeft`·`ChevronRight`, 삭제는 `Trash2`입니다. 북마크와 선택한 👍/👎만 `fill="currentColor"`로 채워 상태를 보여 줍니다.
-- **Mood icons:** 최고예요 `Laugh`, 좋아요 `Smile`, 그저 그래요 `Meh`, 별로예요 `Frown`, 최악이에요 `Angry`를 `mood-*` 색으로 씁니다. 달력 칸 18px, 제목 옆 20px, 선택·이미 쓴 일기 30px에서 모두 같은 아이콘입니다.
+- **Mood icons:** 최고예요 `Laugh`, 좋아요 `Smile`, 그저 그래요 `Meh`, 별로예요 `Frown`, 최악이에요 `Angry`를 `mood-*` 색으로 씁니다. 달력 칸 18px, 제목 옆 20px, 선택·이미 쓴 일기 30px에서 모두 같은 아이콘입니다. "오늘은 이미 한 줄 일기를 끄적였어요" 화면에서 기분 아이콘과 라벨 사이는 8px입니다.
 - **Done illustration:** `PencilLine` 64px을 `primary` 배경 원 위에 둡니다.
 - **Toast:** 삭제 직후 "표현이 삭제되었어요!"와 `되돌리기` 링크.
 - **Badge:** 시안에 없어서 현재 shadcn 기본값을 쓰되, 색은 이 문서의 역할 토큰으로 맞춥니다.

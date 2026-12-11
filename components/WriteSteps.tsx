@@ -67,7 +67,7 @@ export function AlreadyWritten({ entry }: { entry: DiaryEntry }) {
         <span className="block">한 줄 일기를 끄적였어요</span>
       </h2>
       {entry.mood && (
-        <p className="flex items-center gap-3 text-base text-text-body">
+        <p className="flex items-center gap-2 text-base text-text-body">
           <MoodIcon mood={entry.mood} className="size-[30px] shrink-0" />
           {moodLabel(entry.mood)}
         </p>
