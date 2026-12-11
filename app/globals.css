@@ -43,10 +43,7 @@
   --token-space: 0.25rem; /* 간격의 기본 단위 */
   --token-radius: 0.5rem; /* 버튼, 칩 */
   --token-radius-card: 0.75rem; /* 카드, 입력창, 안내 박스 */
-  --layout-shell-max: 1200px; /* 데스크톱: 사이드바+콘텐츠 틀 */
-  --layout-content-max: 720px; /* 데스크톱 콘텐츠 최대 폭 */
-  --token-wide-width: 960px; /* 캘린더 2열 최대 폭 */
-  --token-sidebar-width: 220px;
+  --layout-app-max: 430px; /* 앱 영역 최대 폭. 더 넓은 화면에서는 가운데에 두고 바깥은 surface */
   --token-tabbar-height: 4rem;
   --token-icon-size: 24px;
   --token-icon-stroke: 1.75;
@@ -74,21 +71,6 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.681 0.162 75.834);
-  --sidebar-primary-foreground: oklch(0.987 0.026 102.212);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-/* 1024px 이상은 데스크톱 */
-@media (min-width: 1024px) {
-  :root {
-    --token-icon-size: 20px;
-  }
 }
 
 /* Tailwind 테마는 토큰만 참조한다. 기본 색상표는 제거한다. */
@@ -111,16 +93,8 @@
   --spacing: var(--token-space);
   --radius-box: var(--token-radius);
   --radius-card: var(--token-radius-card);
-  --breakpoint-lg: 1024px;
+  --container-app: var(--layout-app-max);
   --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -155,7 +129,7 @@
 
 @layer base {
   body {
-    @apply bg-bg font-sans text-fg antialiased;
+    @apply bg-surface font-sans text-fg antialiased;
     word-break: keep-all;
     overflow-wrap: anywhere;
   }
@@ -174,24 +148,34 @@
   }
 }
 
+/* 화면에 고정하는 요소(탭 바, 딤드, 시트)는 브라우저 전체 폭이 아니라 앱 영역 안에 맞춘다. */
+@utility app-fixed {
+  @apply fixed inset-x-0 mx-auto w-full max-w-app;
+}
+
 @layer components {
-  /* 하단 탭 바(1023px 이하)와 사이드바(1024px 이상)에 가리지 않게 한다. */
+  /* 앱 영역. 화면이 430px보다 넓으면 가운데에 두고, 바깥은 body의 surface 바탕이 보인다. */
+  .app-shell {
+    @apply relative mx-auto min-h-dvh w-full max-w-app bg-bg;
+  }
+
+  /* 하단 탭 바에 가리지 않게 한다. */
   .app-main {
     @apply min-h-dvh;
     padding-bottom: calc(var(--token-tabbar-height) + env(safe-area-inset-bottom));
   }
 
   .page {
-    @apply mx-auto flex w-full flex-col gap-6 px-4 pt-4 pb-10;
+    @apply flex w-full flex-col gap-6 px-4 pt-4 pb-10;
   }
 
   /* 구역 사이의 옅은 회색 띠. 화면 폭을 꽉 채운다. */
   .band {
-    @apply -mx-4 -mb-2 h-2 shrink-0 bg-surface lg:hidden;
+    @apply -mx-4 -mb-2 h-2 shrink-0 bg-surface;
   }
 
   .tabbar {
-    @apply fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg lg:hidden;
+    @apply app-fixed bottom-0 z-10 border-t border-line bg-bg;
     padding-bottom: env(safe-area-inset-bottom);
   }
 
@@ -220,23 +204,6 @@
   /* 하단 탭 바: 현재 탭은 아이콘과 글자를 함께 노란 캡슐로 감싼다. */
   .tabbar .nav-capsule {
     @apply h-[50px] min-w-14 flex-col justify-center gap-0.5 rounded-xl px-3 text-[10px] font-medium;
-  }
-
-  .sidebar {
-    @apply sticky top-0 z-10 hidden h-dvh shrink-0 flex-col gap-4 border-r border-line bg-bg p-3 pt-5 lg:flex;
-    width: var(--token-sidebar-width);
-  }
-
-  .sidebar .nav-list {
-    @apply flex flex-col gap-1;
-  }
-
-  .sidebar .nav-item {
-    @apply flex min-h-11 items-center;
-  }
-
-  .sidebar .nav-capsule {
-    @apply w-full gap-3 rounded-full px-4 py-2.5 text-sm;
   }
 
   .nav-capsule {
@@ -453,7 +420,7 @@
 
   /* 화면 아래 알림. 하단 탭 바 위에 띄운다. */
   .toast {
-    @apply fixed inset-x-4 z-20 mx-auto flex min-h-10 max-w-md items-center justify-between gap-3 rounded-box bg-inverse px-4 text-sm font-semibold text-bg;
+    @apply fixed inset-x-4 z-20 mx-auto flex min-h-10 max-w-[calc(var(--layout-app-max)-2rem)] items-center justify-between gap-3 rounded-box bg-inverse px-4 text-sm font-semibold text-bg;
     bottom: calc(var(--token-tabbar-height) + env(safe-area-inset-bottom) + var(--token-space) * 3);
   }
 
@@ -465,35 +432,6 @@
     @apply bg-highlight px-1 text-fg;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
-  }
-}
-
-/* 컴포넌트 클래스보다 뒤에 적용한다. */
-@media (min-width: 1024px) {
-  /* 틀을 화면 가운데에 두고, 콘텐츠는 사이드바 바로 옆에서 시작한다. */
-  .app-shell {
-    display: flex;
-    max-width: var(--layout-shell-max);
-    margin-inline: auto;
-  }
-
-  .app-main {
-    flex: 1;
-    min-width: 0;
-    padding-bottom: 0;
-  }
-
-  .page {
-    max-width: var(--layout-content-max);
-    margin-inline: 0;
-  }
-
-  .toast {
-    bottom: calc(var(--token-space) * 6);
-  }
-
-  .page.page-wide {
-    max-width: var(--token-wide-width);
   }
 }
 
@@ -521,12 +459,4 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.795 0.184 86.047);
-  --sidebar-primary-foreground: oklch(0.987 0.026 102.212);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
 }

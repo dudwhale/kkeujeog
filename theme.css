@@ -64,8 +64,5 @@
   --spacing-card-padding: 16px;
   --spacing-touch-target: 44px;
   --spacing-tabbar-height: 64px;
-  --spacing-sidebar-width: 220px;
-  --spacing-content-max: 720px;
-  --spacing-content-wide-max: 960px;
-  --spacing-shell-max: 1200px;
+  --spacing-app-max: 430px;
 }
