@@ -37,8 +37,8 @@ export function AppHeader({ title, info }: { title?: string; info?: InfoTopic })
 
   return (
     <header className="-mb-2 flex min-h-11 items-center justify-between">
-      {/* 데스크톱에서는 사이드바가 이름을 보여준다. 이미지 안쪽 여백만큼 왼쪽으로 당겨 가장자리를 맞춘다. */}
-      <div className="-ml-[3px] lg:invisible">
+      {/* 이미지 안쪽 여백만큼 왼쪽으로 당겨 가장자리를 맞춘다. */}
+      <div className="-ml-[3px]">
         <Image src="/logo.png" alt="끄적" width={272} height={96} priority className="h-6 w-auto" />
       </div>
       <button

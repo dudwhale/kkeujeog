@@ -42,16 +42,16 @@ export function CalendarScreen() {
     track("entry_detail_viewed", { days_ago: dayNumber(today) - dayNumber(requested) });
   }, [requested, today, diaries]);
 
-  // 1023px 이하에서는 상세가 달력 아래에 있으므로 그 위치로 옮긴다.
+  // 상세는 항상 달력 아래에 있으므로 그 위치로 옮긴다.
   useEffect(() => {
-    if (scrollRequest === 0 || window.matchMedia("(min-width: 1024px)").matches) return;
+    if (scrollRequest === 0) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     detail.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   }, [scrollRequest]);
 
   if (today === null || diaries === undefined) {
     return (
-      <div className="page page-wide">
+      <div className="page">
         <AppHeader />
       </div>
     );
@@ -78,14 +78,14 @@ export function CalendarScreen() {
   }
 
   return (
-    <div className="page page-wide">
+    <div className="page">
       <AppHeader />
       <TodayCard written={diaries[today] !== undefined} />
       <div className="band -mb-4" />
 
       <h1 className="sr-only">홈</h1>
 
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div className="flex flex-col gap-6">
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <button
