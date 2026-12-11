@@ -6,7 +6,7 @@ import type { InputLang } from "./input-lang";
 import type { Mood } from "./mood";
 import type { QuestionType, Rating } from "./types";
 
-export const FIRST_VISIT_KEY = "kkeujeok:firstVisit";
+export const FIRST_VISIT_KEY = "kkeujeokk:firstVisit";
 
 export type PreviewLocation = "done" | "today_view";
 

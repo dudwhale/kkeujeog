@@ -3,10 +3,10 @@ import { isMood } from "./mood";
 import { findQuestion } from "./questions";
 import type { DiaryEntry, DiaryStore, Expression, Rating, SavedExpression } from "./types";
 
-export const DIARIES_KEY = "kkeujeok:diaries";
+export const DIARIES_KEY = "kkeujeokk:diaries";
 /** 일기를 1건만 저장하던 이전 키 */
-export const LEGACY_DIARY_KEY = "kkeujeok:diary";
-export const SAVED_KEY = "kkeujeok:saved";
+export const LEGACY_DIARY_KEY = "kkeujeokk:diary";
+export const SAVED_KEY = "kkeujeokk:saved";
 
 const listeners = new Set<() => void>();
 

@@ -2,7 +2,7 @@ import { MAX_INPUT_LENGTH } from "./constants";
 import { isMood, type Mood } from "./mood";
 
 /** 쓰던 문장, 고른 질문, 고른 기분. 다른 탭에 다녀와도 남고, 브라우저 탭을 닫으면 지워진다. */
-export const DRAFT_KEY = "kkeujeok:draft";
+export const DRAFT_KEY = "kkeujeokk:draft";
 
 export type Draft = { text: string; selectedId: number | null; mood: Mood | null };
 

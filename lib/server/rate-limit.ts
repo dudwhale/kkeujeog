@@ -64,11 +64,11 @@ export async function consumeDailyQuota(ip: string, now = new Date()): Promise<b
   const day = toKstDateKey(now);
 
   // IP는 해시해서 저장한다.
-  const hashed = createHmac("sha256", store?.token ?? "kkeujeok").update(ip).digest("hex");
-  const perIp = await increment(`kkeujeok:rate:${day}:${hashed}`, store);
+  const hashed = createHmac("sha256", store?.token ?? "kkeujeokk").update(ip).digest("hex");
+  const perIp = await increment(`kkeujeokk:rate:${day}:${hashed}`, store);
   if (perIp > DAILY_LIMIT) return false;
 
-  const total = await increment(`kkeujeok:rate:${day}:global`, store);
+  const total = await increment(`kkeujeokk:rate:${day}:global`, store);
   return total <= globalDailyLimit();
 }
 
