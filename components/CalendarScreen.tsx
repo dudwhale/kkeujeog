@@ -1,9 +1,8 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CaretIcon } from "./icons";
 import { formatMonth, monthCells, shiftMonth, yearRange } from "@/lib/calendar";
 import { dayNumber, formatKoreanDate } from "@/lib/date";
 import { useDiaries, useToday } from "@/lib/hooks";
@@ -104,7 +103,7 @@ export function CalendarScreen() {
               onClick={() => setPickerOpen(true)}
             >
               <span aria-live="polite">{formatMonth(month)}</span>
-              <CaretIcon className="size-5" />
+              <ChevronDown aria-hidden className="size-5" />
             </button>
             <button
               type="button"

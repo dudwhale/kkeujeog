@@ -1,6 +1,6 @@
 "use client";
 
-import { BookmarkFilledIcon, BookmarkIcon } from "./icons";
+import { Bookmark } from "lucide-react";
 import { useState } from "react";
 import { useStoredValue } from "@/lib/hooks";
 import { addExpressions, removeExpression, savedId } from "@/lib/saved";
@@ -69,11 +69,11 @@ export function ExpressionPicker({ entry, onDone }: Props) {
               aria-pressed={isStored(expression)}
               onClick={() => toggle(expression, index)}
             >
-              {isStored(expression) ? (
-                <BookmarkFilledIcon className="size-6" />
-              ) : (
-                <BookmarkIcon className="size-6" />
-              )}
+              <Bookmark
+                aria-hidden
+                className="size-6"
+                fill={isStored(expression) ? "currentColor" : "none"}
+              />
             </button>
           </li>
         ))}

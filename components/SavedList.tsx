@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronUp, RotateCcw, Search, Trash2 } from "lucide-react";
-import { CaretIcon, ClearIcon } from "./icons";
+import { ChevronDown, ChevronUp, CircleX, RotateCcw, Search, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatMonth, yearRange } from "@/lib/calendar";
 import { CATEGORIES, categoryLabel, type Category } from "@/lib/category";
@@ -141,7 +140,7 @@ function Card({
               </span>
               <span className="block text-xs text-fg-muted">{card.meaning}</span>
             </span>
-            <Chevron aria-hidden className="mt-1 size-6 shrink-0 text-text-body" strokeWidth={1.5} />
+            <Chevron aria-hidden className="mt-1 size-6 shrink-0 text-text-body" />
           </button>
           {open && (
             <ul className="mt-3 flex flex-col gap-3">
@@ -245,7 +244,6 @@ export function SavedList() {
           <Search
             aria-hidden
             className="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2"
-            strokeWidth={1.5}
           />
           <input
             type="search"
@@ -263,7 +261,7 @@ export function SavedList() {
               aria-label="검색어 지우기"
               onClick={() => search("")}
             >
-              <ClearIcon className="size-6 text-fg-muted" />
+              <CircleX aria-hidden className="size-6 text-fg-muted" />
             </button>
           )}
         </div>
@@ -292,7 +290,7 @@ export function SavedList() {
             onClick={() => setPickerOpen(true)}
           >
             {formatMonth(month)}
-            <CaretIcon className="size-5" />
+            <ChevronDown aria-hidden className="size-5" />
           </button>
           <span className="text-xs text-fg-muted">{visible.length}개</span>
         </div>

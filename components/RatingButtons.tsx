@@ -1,12 +1,12 @@
 "use client";
 
-import { ThumbDownIcon, ThumbUpIcon } from "./icons";
+import { ThumbsDown, ThumbsUp, type LucideIcon } from "lucide-react";
 import { track } from "@/lib/track";
 import type { Rating } from "@/lib/types";
 
-const OPTIONS: { value: Rating; icon: typeof ThumbUpIcon; label: string }[] = [
-  { value: "up", icon: ThumbUpIcon, label: "첨삭이 좋았어요" },
-  { value: "down", icon: ThumbDownIcon, label: "첨삭이 아쉬웠어요" },
+const OPTIONS: { value: Rating; icon: LucideIcon; label: string }[] = [
+  { value: "up", icon: ThumbsUp, label: "첨삭이 좋았어요" },
+  { value: "down", icon: ThumbsDown, label: "첨삭이 아쉬웠어요" },
 ];
 
 type Props = {
@@ -35,7 +35,7 @@ export function RatingButtons({ value, onChange }: Props) {
                 track("correction_rated", { rating: next ?? "none" });
               }}
             >
-              <Icon className="size-6" />
+              <Icon aria-hidden className="size-6" fill={selected ? "currentColor" : "none"} />
             </button>
           );
         })}

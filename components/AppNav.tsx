@@ -16,11 +16,11 @@ function NavList() {
       {NAV_ITEMS.map((item) => {
         const { tab, label } = item;
         const active = item.href !== null && pathname === item.href;
-        const Icon = active && item.activeIcon ? item.activeIcon : item.icon;
+        const Icon = item.icon;
         const content = (
           <span className="nav-capsule">
             <span className="nav-iconbox">
-              <Icon className="nav-icon" />
+              <Icon aria-hidden className="nav-icon" />
             </span>
             <span>{label}</span>
           </span>

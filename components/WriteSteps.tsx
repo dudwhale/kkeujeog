@@ -1,5 +1,6 @@
 "use client";
 
+import { PencilLine } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { setTabbarHidden } from "@/lib/nav-lock";
@@ -8,7 +9,6 @@ import type { DiaryEntry, Rating } from "@/lib/types";
 import { CorrectionSummary } from "./CorrectionSummary";
 import { DiaryTitle } from "./DiaryTitle";
 import { ExpressionPicker } from "./ExpressionPicker";
-import { DoneIcon } from "./icons";
 import { MoodIcon } from "./MoodIcon";
 import { RatingButtons } from "./RatingButtons";
 import { TomorrowCard } from "./TomorrowCard";
@@ -44,7 +44,9 @@ export function DoneStep({ date }: { date: string }) {
   return (
     <div className="flex flex-1 flex-col gap-6">
       <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-        <DoneIcon className="size-24" />
+        <div className="flex size-32 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <PencilLine aria-hidden className="size-16" />
+        </div>
         <h2 className="mt-4 text-2xl font-semibold text-text-body">오늘 일기 작성 완료!</h2>
         <p className="text-sm text-fg-muted">일기는 이 기기에만 저장돼요</p>
       </div>

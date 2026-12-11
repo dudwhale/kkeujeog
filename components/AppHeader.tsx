@@ -1,8 +1,8 @@
 "use client";
 
+import { Bell, Info } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import { BellIcon, InfoIcon } from "./icons";
 import { InfoSheet, type InfoTopic } from "./InfoSheet";
 
 /**
@@ -26,7 +26,7 @@ export function AppHeader({ title, info }: { title?: string; info?: InfoTopic })
               className="btn-icon col-start-3"
               onClick={() => setInfoOpen(true)}
             >
-              <InfoIcon className="size-6" />
+              <Info aria-hidden className="size-6" />
             </button>
             <InfoSheet topic={info} open={infoOpen} onOpenChange={setInfoOpen} />
           </>
@@ -47,7 +47,7 @@ export function AppHeader({ title, info }: { title?: string; info?: InfoTopic })
         aria-label="알림"
         className="btn-icon -mr-2 cursor-default"
       >
-        <BellIcon className="size-6" />
+        <Bell aria-hidden className="size-6" />
       </button>
     </header>
   );

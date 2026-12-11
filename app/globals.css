@@ -46,7 +46,7 @@
   --layout-app-max: 430px; /* 앱 영역 최대 폭. 더 넓은 화면에서는 가운데에 두고 바깥은 surface */
   --token-tabbar-height: 4rem;
   --token-icon-size: 24px;
-  --token-icon-stroke: 1.75;
+  --token-icon-stroke: 2;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -147,6 +147,11 @@
   }
   * {
     @apply border-border outline-ring/50;
+  }
+
+  /* 아이콘 선 굵기는 앱 전체에서 하나다. 아이콘마다 strokeWidth를 따로 주지 않는다. */
+  svg.lucide {
+    stroke-width: var(--token-icon-stroke);
   }
 }
 
@@ -352,35 +357,25 @@
     @apply inline-flex size-11 items-center justify-center rounded-box disabled:cursor-not-allowed disabled:opacity-35;
   }
 
+  /* 기분 아이콘(Lucide)의 선 색 */
   .mood-1 {
-    fill: var(--mood-1);
+    color: var(--mood-1);
   }
 
   .mood-2 {
-    fill: var(--mood-2);
+    color: var(--mood-2);
   }
 
   .mood-3 {
-    fill: var(--mood-3);
+    color: var(--mood-3);
   }
 
   .mood-4 {
-    fill: var(--mood-4);
+    color: var(--mood-4);
   }
 
   .mood-5 {
-    fill: var(--mood-5);
-  }
-
-  .mood-ink {
-    fill: var(--token-color-fg);
-  }
-
-  .mood-line {
-    fill: none;
-    stroke: var(--token-color-fg);
-    stroke-width: 1.5;
-    stroke-linecap: round;
+    color: var(--mood-5);
   }
 
   .btn-mood {
