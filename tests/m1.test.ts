@@ -102,7 +102,7 @@ describe("날짜별 일기 저장", () => {
 });
 
 describe("이벤트", () => {
-  it("모든 이벤트에 첫 방문 후 일수를 담고, 첫 방문일은 덮어쓰지 않는다", async () => {
+  it("모든 이벤트에 첫 방문 후 일수와 내부 트래픽 여부를 담고, 첫 방문일은 덮어쓰지 않는다", async () => {
     vi.resetModules();
     const { track, trackOnce, FIRST_VISIT_KEY } = await import("@/lib/track");
     const log = vi.spyOn(console, "info").mockImplementation(() => {});
@@ -116,8 +116,8 @@ describe("이벤트", () => {
 
     expect(data.get(FIRST_VISIT_KEY)).toBe("2026-12-08");
     expect(log.mock.calls).toEqual([
-      ["[event]", "landing_viewed", { days_since_first_visit: 0 }],
-      ["[event]", "correction_rated", { rating: "none", days_since_first_visit: 3 }],
+      ["[event]", "landing_viewed", { days_since_first_visit: 0, is_internal: false }],
+      ["[event]", "correction_rated", { rating: "none", days_since_first_visit: 3, is_internal: false }],
     ]);
     log.mockRestore();
   });

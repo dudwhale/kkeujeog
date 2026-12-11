@@ -8,6 +8,8 @@ import type { Csat, Level, PainPoint, ReviewTrigger } from "./review";
 import type { QuestionType, Rating } from "./types";
 
 export const FIRST_VISIT_KEY = "kkeujeokk:firstVisit";
+/** 이 기기의 이벤트를 내부 트래픽(is_internal)으로 표시한다. ?internal=1로 켜고 ?internal=0으로 끈다. */
+export const INTERNAL_KEY = "kkeujeokk:internal";
 
 export type PreviewLocation = "done" | "today_view";
 
@@ -66,14 +68,111 @@ function daysSinceFirstVisit(): number {
 }
 
 /**
+ * 주소의 ?internal=1이면 이 기기를 내부 트래픽으로 저장하고, ?internal=0이면 해제한다.
+ * 이벤트를 보낼 때마다 확인하므로 앱 안에서 주소가 바뀌어도 적용된다.
+ */
+function applyInternalParam(): void {
+  try {
+    const value = new URLSearchParams(window.location?.search ?? "").get("internal");
+    if (value === "1") window.localStorage.setItem(INTERNAL_KEY, "true");
+    else if (value === "0") window.localStorage.removeItem(INTERNAL_KEY);
+  } catch {
+    // 저장소를 쓸 수 없으면 내부 표시를 바꾸지 못한다.
+  }
+}
+
+function isInternal(): boolean {
+  try {
+    return window.localStorage.getItem(INTERNAL_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+type PropertyValue = number | boolean | string | string[];
+
+/** 값이 이만큼 짧은 영문 소문자·숫자·밑줄이면 이름표(enum)로 본다. */
+const LABEL = /^[a-z0-9_]{1,32}$/;
+
+/**
+ * 이벤트 속성의 마지막 방어선. 숫자, 참/거짓, 짧은 이름표(`home_card`, `rate_limited` 같은 값)만 통과한다.
+ * 일기 원문, 고친 문장, 표현, 검색어 같은 자유 문장은 길이나 글자 때문에 걸러진다. 값이 없는(undefined) 속성도 뺀다.
+ */
+export function sanitizeProperties(properties: object | undefined): Record<string, PropertyValue> {
+  const safe: Record<string, PropertyValue> = {};
+  for (const [key, value] of Object.entries(properties ?? {})) {
+    if (typeof value === "number" && Number.isFinite(value)) safe[key] = value;
+    else if (typeof value === "boolean") safe[key] = value;
+    else if (typeof value === "string" && LABEL.test(value)) safe[key] = value;
+    else if (Array.isArray(value) && value.every((item) => typeof item === "string" && LABEL.test(item))) {
+      safe[key] = value as string[];
+    }
+  }
+  return safe;
+}
+
+/**
+ * Amplitude 설정. 자동 수집은 전부 끈다(페이지뷰, 세션, 클릭, 폼, 파일 다운로드, 네트워크, 웹 바이탈, 마케팅 출처).
+ * 세션 리플레이는 플러그인을 설치하지 않으므로 쓰지 않는다.
+ * 원격 설정도 꺼서 Amplitude 화면에서 자동 수집을 켜도 이 앱에는 적용되지 않게 한다.
+ */
+export function amplitudeOptions() {
+  return {
+    autocapture: {
+      attribution: false,
+      fileDownloads: false,
+      formInteractions: false,
+      pageViews: false,
+      sessions: false,
+      elementInteractions: false,
+      frustrationInteractions: false,
+      networkTracking: false,
+      webVitals: false,
+      performanceTracking: false,
+      pageUrlEnrichment: false,
+      engagedTimeTracking: false,
+    },
+    fetchRemoteConfig: false,
+    remoteConfig: { fetchRemoteConfig: false },
+    enableDiagnostics: false,
+  };
+}
+
+type AmplitudeSdk = typeof import("@amplitude/analytics-browser");
+let sdk: Promise<AmplitudeSdk | null> | null = null;
+
+/** 처음 보낼 때 한 번만 불러와 초기화한다. 로그인이 없으므로 사용자 ID는 두지 않고 기기 ID(device ID)를 그대로 쓴다. */
+function loadAmplitude(apiKey: string): Promise<AmplitudeSdk | null> {
+  sdk ??= import("@amplitude/analytics-browser")
+    .then((amplitude) => {
+      amplitude.init(apiKey, undefined, amplitudeOptions());
+      return amplitude;
+    })
+    .catch(() => null); // 불러오지 못해도 화면 동작에는 영향이 없다.
+  return sdk;
+}
+
+/**
  * 이벤트 전송 지점. 수집 도구를 바꿀 때는 이 함수만 바꾼다.
- * 일기 원문이나 표현 내용은 담지 않는다.
+ * 일기 원문, 고친 문장, 표현 내용, 검색어는 담지 않는다.
+ *
+ * - `NEXT_PUBLIC_AMPLITUDE_API_KEY`가 있고 개발 환경(`NODE_ENV=development`)이 아니면 Amplitude로 보낸다.
+ * - 그 밖에는(키가 없거나 로컬 개발) 콘솔에만 기록한다.
  */
 export function track<Name extends keyof Events>(name: Name, ...[properties]: Args<Name>): void {
-  console.info("[event]", name, {
-    ...(properties as object | undefined),
+  applyInternalParam();
+  const payload = {
+    ...sanitizeProperties(properties),
     days_since_first_visit: daysSinceFirstVisit(),
-  });
+    is_internal: isInternal(),
+  };
+
+  const apiKey = process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY;
+  if (!apiKey || process.env.NODE_ENV === "development") {
+    console.info("[event]", name, payload);
+    return;
+  }
+  void loadAmplitude(apiKey).then((amplitude) => amplitude?.track(name, payload));
 }
 
 const sent = new Set<string>();

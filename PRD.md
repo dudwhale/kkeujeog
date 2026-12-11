@@ -3,7 +3,7 @@
 > 부담없이 끄적끄적, 오늘 한 줄 영어 일기
 
 - 작성일: 2026-12-07
-- 최종 수정: 2026-12-11 (DESIGN.md 토큰을 globals.css와 shadcn 변수에 연결, 다시 볼 때 만족도 평가 F5·모달·이벤트 3개·보조 지표 추가, 오늘 일기 안내 시트를 시안(write-info)으로 교체하고 표현 노트의 안내 삭제, 일기 없는 날짜도 선택 가능, 홈은 선택 없이 시작, 좌우 여백 20px, 하단 탭 바 위 간격 8px, 헤드라인 semibold, 라디오 시안 모양, 아이콘을 Lucide 하나로 통일, 오늘 날짜 박스, 자간 -0.4%, 모바일 전용 전환, 머리말 형태 변경: 사이드바·2열·데스크톱 레이아웃 삭제, 앱 영역 최대 430px. 12-09: 기분 필수, 세션 첫 화면 규칙, 안내 바텀시트, 시트 딤드, 시안 아이콘과 로고, 연도 범위, 달력 숫자·아이콘 크기, 삭제 슬라이드 모양, 글자 크기. 현행화: 홈 구성, 탭 4개, 완료 화면, 표현 노트 화면, 색 토큰, 글꼴)
+- 최종 수정: 2026-12-11 (Amplitude 연결 M4·is_internal·TRACKING.md, DESIGN.md 토큰을 globals.css와 shadcn 변수에 연결, 다시 볼 때 만족도 평가 F5·모달·이벤트 3개·보조 지표 추가, 오늘 일기 안내 시트를 시안(write-info)으로 교체하고 표현 노트의 안내 삭제, 일기 없는 날짜도 선택 가능, 홈은 선택 없이 시작, 좌우 여백 20px, 하단 탭 바 위 간격 8px, 헤드라인 semibold, 라디오 시안 모양, 아이콘을 Lucide 하나로 통일, 오늘 날짜 박스, 자간 -0.4%, 모바일 전용 전환, 머리말 형태 변경: 사이드바·2열·데스크톱 레이아웃 삭제, 앱 영역 최대 430px. 12-09: 기분 필수, 세션 첫 화면 규칙, 안내 바텀시트, 시트 딤드, 시안 아이콘과 로고, 연도 범위, 달력 숫자·아이콘 크기, 삭제 슬라이드 모양, 글자 크기. 현행화: 홈 구성, 탭 4개, 완료 화면, 표현 노트 화면, 색 토큰, 글꼴)
 - 형태: 모바일 전용 웹앱
 - 기술: Next.js + Tailwind CSS + shadcn/ui(base-vega, Base UI)
 - AI: Anthropic Claude API
@@ -303,7 +303,7 @@
 | 만족도 평가 | 다시 볼 때 만족도 평가 모달(F5, 4.10)과 이벤트 3개, 보조 지표(8.1) (13장 85번) | **구현됨** (2026-12-11. 390px 화면 확인, 실기기 확인 전) |
 | M2 | Claude API 연결 | **완료** (2026-12-08 완료 조건 확인) |
 | M3 | `localStorage` 날짜별 저장 | **구현됨**: 날짜별 일기(M1에서 당겨 구현)와 저장한 표현 |
-| M4 | Amplitude 연결 (Browser SDK) | 진행 전 |
+| M4 | Amplitude 연결 (Browser SDK) | **코드 구현됨**(2026-12-11, 자동 수집 끔, `is_internal`, 이벤트 25개 점검). 프로덕션에서 보내려면 Vercel에 `NEXT_PUBLIC_AMPLITUDE_API_KEY`를 설정하고 다시 배포해야 한다. 이벤트 정의는 `TRACKING.md` |
 | M5 | Vercel 배포와 호출 제한 | IP당 제한, 서비스 전체 상한(`DAILY_GLOBAL_LIMIT`), fail-closed(개발 외 환경은 Upstash가 없으면 503) **구현됨**(2026-12-09). 프로덕션 환경 변수 설정과 출시 체크리스트(3.5)는 남음 |
 
 - 이미 구현된 Claude API 연결, `localStorage` 저장, 호출 제한 코드는 유지한다.
@@ -687,7 +687,7 @@ F5의 모달이다. 바텀 시트(4.9)가 아니라 **화면 가운데에 뜨는
 | `UPSTASH_REDIS_REST_URL` | (저장소 URL) | 호출 제한 저장소. 로컬 개발 외에는 필수 (6.5) |
 | `UPSTASH_REDIS_REST_TOKEN` | (비밀) | 호출 제한 저장소 토큰 |
 | `DAILY_GLOBAL_LIMIT` | `300` | 서비스 전체 하루 호출 상한. 값이 없거나 올바르지 않으면 300 |
-| `NEXT_PUBLIC_AMPLITUDE_API_KEY` | (프로젝트 키) | M4부터. Browser SDK용이라 브라우저에 노출된다 |
+| `NEXT_PUBLIC_AMPLITUDE_API_KEY` | (프로젝트 키) | Browser SDK용이라 브라우저에 노출된다. 없으면 이벤트를 콘솔에만 기록한다. 로컬 개발에서는 보내지 않는다 (6.7) |
 
 - 모델명은 코드에 직접 쓰지 않고 `AI_MODEL`에서 읽는다. 값이 없으면 서버 오류로 처리한다.
 - `ANTHROPIC_API_KEY`와 `AI_MODEL`에는 `NEXT_PUBLIC_` 접두어를 붙이지 않는다.
@@ -869,7 +869,7 @@ type SavedExpression = {
 |---|---|---|
 | `landing_viewed` | 접속해 첫 화면이 열릴 때 (페이지 로드당 1회) | 없음 |
 | `question_viewed` | 쓰기 화면에 질문 카드 3개가 보일 때 (페이지 로드당 1회) | 없음 |
-| `example_toggled` | "예시 답변 보기"를 펼칠 때만 (접을 때는 보내지 않음) | `question_id` |
+| `example_toggled` | "예시 답변 보기"를 펼칠 때만 (접을 때는 보내지 않음) | `question_id`: 질문 번호 |
 | `question_selected` | 쓰기 화면에서 질문 카드 선택 | `question_id`: 질문 번호, `question_type`: `fact` / `feeling` / `pick`, `position`: 카드 순서(1~3) |
 | `write_cta_clicked` | 홈 상단의 버튼 누르기 | `source`: `"home_card"`, `state`: `"not_written"` / `"written"` |
 | `mood_selected` | 기분을 고를 때마다 (해제는 보내지 않음) | `mood`: 1~5 |
@@ -887,25 +887,29 @@ type SavedExpression = {
 | `entry_detail_viewed` | 홈 캘린더에서 일기가 있는 날짜를 눌러 일기 상세 열기. 일기가 없는 날짜를 눌렀을 때는 보내지 않는다 | `days_ago`: 오늘로부터 며칠 전 일기인지 (오늘 = 0) |
 | `saved_list_viewed` | 표현 노트 화면 진입 | 없음 |
 | `saved_search_used` | 표현 노트에서 검색어를 처음 입력할 때 (화면 진입당 1회) | 없음 |
-| `saved_filter_used` | 주제 칩을 고를 때 ("전체"와 이미 고른 칩은 제외) | `category` |
+| `saved_filter_used` | 주제 칩을 고를 때 ("전체"와 이미 고른 칩은 제외) | `category`: 고른 주제 |
 | `tab_clicked` | 내비게이션 탭 누르기 | `tab`: `home` / `write` / `saved` |
 | `review_prompt_shown` | 만족도 평가 모달이 뜰 때 (F5) | `trigger`: `"calendar"` / `"today_view"`, `minutes_since_written`: 작성 후 지난 분(내림, `writtenAt`이 없으면 생략) |
-| `review_submitted` | 평가 "보내기" 성공 | `csat`: 1~5, `meaning_match`: 1~3(고르지 않으면 생략), `self_efficacy`: 1~3(고르지 않으면 생략), `pain_points`: 고른 값의 배열(단일 선택이라 0~1개, 없으면 빈 배열), `minutes_since_written` |
+| `review_submitted` | 평가 "보내기" 성공 | `csat`: 1~5, `meaning_match`: 1~3(고르지 않으면 생략), `self_efficacy`: 1~3(고르지 않으면 생략), `pain_points`: 고른 값의 배열(단일 선택이라 0~1개, 없으면 빈 배열), `minutes_since_written`: 작성 후 지난 분(`writtenAt`이 없으면 생략) |
 | `review_dismissed` | 평가 모달을 "다음에 할게요", 딤드 누르기, Esc로 닫을 때 | `answered_count`: 닫기 전에 답한 질문 수(Q1~Q3, Q4는 칩을 골랐을 때 센다. 0~4) |
 
 공통 속성
-- **모든 이벤트**에 `days_since_first_visit`을 담는다. 첫 방문한 날은 0이다.
-- 첫 방문일은 `localStorage`의 `kkeujeokk:firstVisit`에 저장한다. 값이 없을 때만 쓰고, 덮어쓰지 않는다.
-- 이 속성은 `track()` 함수 안에서 붙인다.
+- **모든 이벤트**에 `days_since_first_visit`과 `is_internal`을 담는다. 이 속성은 `track()` 함수 안에서 붙인다.
+- `days_since_first_visit`: 첫 방문한 날은 0이다. 첫 방문일은 `localStorage`의 `kkeujeokk:firstVisit`에 저장한다. 값이 없을 때만 쓰고, 덮어쓰지 않는다.
+- `is_internal`(참/거짓): 내부 트래픽 표시다. 주소에 `?internal=1`로 접속하면 `localStorage`의 `kkeujeokk:internal`에 `true`를 저장하고, 이후 그 기기의 모든 이벤트는 `is_internal: true`다. `?internal=0`으로 접속하면 지운다. 표시가 없으면 `false`다. 내부 트래픽도 Amplitude로 보내고, 분석할 때 `is_internal = false`로 거른다.
+- 사용자 구분: 로그인이 없으므로 사용자 ID는 두지 않고 Amplitude의 **device ID**(기기 기준)를 그대로 쓴다.
 
 전송 방식
 - 이벤트 전송은 **`track()` 함수 하나**로 모은다. 화면 코드에서 수집 도구를 직접 호출하지 않는다.
 - M1~M3: 콘솔에만 기록한다.
-- M4: `track()` 내부를 **Amplitude Browser SDK**로 교체한다. 호출하는 쪽은 바꾸지 않는다.
+- M4: `track()` 내부를 **Amplitude Browser SDK**(`@amplitude/analytics-browser`)로 교체했다. 호출하는 쪽은 바꾸지 않았다.
+- 환경 변수 `NEXT_PUBLIC_AMPLITUDE_API_KEY`가 **없으면** 콘솔에만 기록한다. 로컬 개발(`NODE_ENV=development`)에서는 값이 있어도 Amplitude로 보내지 않고 콘솔에만 기록한다. 그 밖(프로덕션)에서 값이 있을 때만 Amplitude로 보내고, 이때는 콘솔에 기록하지 않는다.
+- 이 키는 빌드할 때 코드에 들어가므로 Vercel에 설정한 뒤 **다시 배포**해야 적용된다.
 
 규칙
 - 일기 원문, 고친 문장, 표현 내용은 이벤트에 담지 않는다.
-- Amplitude의 자동 수집(autocapture)은 끈다. 화면의 글자가 함께 수집되지 않게 하기 위해서다.
+- Amplitude의 자동 수집(autocapture)은 모두 끈다(페이지뷰, 세션, 클릭, 폼, 파일 다운로드, 네트워크, 웹 바이탈, 마케팅 출처). 화면의 글자가 함께 수집되지 않게 하기 위해서다. Amplitude 화면에서 자동 수집을 켜도 적용되지 않도록 원격 설정(`fetchRemoteConfig`)과 진단(`enableDiagnostics`)도 끈다. 세션 리플레이는 쓰지 않는다(플러그인을 설치하지 않는다).
+- 이벤트 속성에는 숫자, 참/거짓, 짧은 이름표(영문 소문자·숫자·밑줄 32자 이내)만 보낸다. `track()`이 그 밖의 값(문장, 한글, 긴 글, 값 없음)은 걸러 낸다.
 - 검색어는 이벤트에 담지 않는다.
 - 표현 노트에서 카드를 삭제하거나 되돌릴 때는 `expression_saved`, `expression_unsaved`를 보내지 않는다.
 - 저장한 표현이 있어 버튼이 "다음"이면 `expressions_skipped`를 보내지 않는다.
@@ -976,7 +980,7 @@ type SavedExpression = {
 
 - **목표값은 임시이며, 2주차 데이터로 다시 설정한다.**
 - 일기 완성은 `correction_viewed` 발생으로 판단한다.
-- 측정은 Amplitude 연결(M4) 후, 실제 사용자 모집(M5 완료 후)부터 한다.
+- 측정은 Amplitude 연결(M4) 후, 실제 사용자 모집(M5 완료 후)부터 한다. 내부 트래픽(`is_internal`)은 제외하고 센다.
 
 ### 8.2 퍼널
 
@@ -1141,6 +1145,8 @@ type SavedExpression = {
 | 86 | 평가 모달 시안 반영 | F5 모달을 시안 `design/write-feedback.png`, `write-feedback-bad.png`로 바꾼다. ① Q2·Q3은 점 3개를 잇는 방식에서 **아이콘 원 3택 1**(라벨 항상 표시)로, ② Q1의 질문 글과 별 아래 라벨, "(선택)" 표시는 시안에 없어 뺀다(점수 라벨은 스크린리더용으로 남김), ③ 문구는 시안대로("같았나요?", "다음엔 이 표현들을 쓸 수 있을 것 같나요?"), ④ Q4는 **Q1 2점 이하일 때만, 단일 선택**, 값은 `awkward_english`·`over_corrected`·`hard_reason`·`too_easy`·`too_hard`·`etc`로 교체(85번의 3점 이하·복수 선택·값 5개를 대체). 저장 필드는 `painPoints`(0~1개 배열)로 두어 이벤트 `pain_points`와 맞춘다. **이유**: 시안의 문구와 구성을 우선하고, 아이콘 선택은 라벨이 늘 보여야 뜻을 알 수 있기 때문이다 | F5, 4.10, 6.6, 6.7, 8.1 |
 
 | 87 | 토큰 연결 | `theme.css`(DESIGN.md 내보내기)를 `globals.css`의 `@theme static` 블록으로 옮기고, shadcn 변수(`--primary`, `--background` 등)와 프로젝트 이름(`bg-bg`, `text-fg` 등)이 DESIGN.md 토큰을 가리키게 한다(5.2 대응표). `--token-color-*`, `--mood-1~5`, `--spacing-app-max`, `.dark` 값을 없앤다. 화면 변화는 탭 바 캡슐 모서리 14→16px, 카테고리 태그 6→4px, 시트 위쪽 모서리 22→24px, 팝업 글자색 `#0a0a0a`→`#111`, 대체 글꼴에서 Segoe UI 제외로 모두 DESIGN.md 값에 맞춘 것이고 레이아웃은 그대로다. **이유**: 토큰 값을 한 곳(DESIGN.md)에서만 고치도록 하기 위해서다 | 5.2 |
+
+| 88 | Amplitude 연결(M4) | `track()` 안에서만 `@amplitude/analytics-browser`로 보낸다(호출하는 쪽은 그대로). 키(`NEXT_PUBLIC_AMPLITUDE_API_KEY`)가 없거나 로컬 개발이면 콘솔에만 기록한다. 자동 수집·원격 설정·진단은 모두 끄고 세션 리플레이는 쓰지 않는다. 사용자 ID 없이 device ID를 쓴다. 모든 이벤트에 `is_internal`을 더하고 `?internal=1`/`0`으로 켜고 끈다(키 `kkeujeokk:internal`). 속성 값은 숫자·참/거짓·짧은 이름표만 통과시키는 필터를 둔다. 6.7의 이벤트 25개를 코드와 대조하는 테스트와 `TRACKING.md`를 만든다. **이유**: 키를 넣기 전·로컬 개발 중에는 실제 데이터에 섞이지 않게 하고, 일기 내용이 실수로라도 외부로 나가지 않게 하며, 팀·친구의 접속을 지표에서 빼기 위해서다 | 6.2, 6.7, 8.1 |
 
 
 ### 남은 확인 사항
