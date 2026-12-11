@@ -51,7 +51,7 @@ export function DoneStep({ date }: { date: string }) {
         <p className="text-sm text-fg-muted">일기는 이 기기에만 저장돼요</p>
       </div>
       <TomorrowCard today={date} location="done" />
-      <Link href={`/?date=${date}`} className="btn-primary mt-6">
+      <Link href="/" className="btn-primary mt-6">
         홈으로
       </Link>
     </div>

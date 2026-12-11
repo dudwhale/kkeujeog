@@ -305,7 +305,7 @@ shadcn 컴포넌트(`components/ui`)의 기본값은 시안과 다릅니다(버�
 - **Card:** 고를 수 있는 질문 카드는 왼쪽 라디오 + 영어 질문 + 한국어 뜻 + "예시 답변 보기" 링크입니다. 표현 카드는 카테고리 태그, 영어 표현, 뜻, 오른쪽 펼침(V) 또는 북마크 아이콘입니다. 펼치면 예문 박스(핵심 표현은 형광펜)와 날짜가 나옵니다.
 - **Radio:** 질문 카드의 라디오는 지름 20px 원입니다. 선택하지 않으면 `surface` 바탕에 옅은 회색 테두리(`border` 60%)이고, 선택하면 `foreground` 색의 원 한가운데에 지름 9px의 흰 구멍이 있는 도넛 모양입니다. 카드 테두리도 함께 진해집니다.
 - **Bottom sheet:** 연월 선택과 안내(ⓘ)가 같은 틀을 씁니다. 연월 선택은 두 열 목록에서 가운데 행이 `primary-subtle`로 칠해지고, 아래에 취소(secondary)와 확인(primary)이 나란히 있습니다. 안내 시트는 제목, 한 줄 요약, 항목 목록, 확인(primary) 버튼입니다. 둘 다 `overlay`가 뒤를 가립니다. shadcn `Dialog`는 가운데에 뜨는 창이라 시트에 쓰지 않고, 시트는 `Sheet`(`components/ui/sheet.tsx`)로 만듭니다.
-- **Calendar day:** 날짜 숫자 14px, 기분 아이콘 18px입니다. 오늘은 숫자를 20×20px, 모서리 4px의 `primary` 박스로 감쌉니다.
+- **Calendar day:** 날짜 숫자 14px, 기분 아이콘 18px입니다. 오늘은 숫자를 20×20px, 모서리 4px의 `primary` 박스로 감쌉니다. 일기가 없는 날도 오늘까지는 눌러서 선택할 수 있고(`primary-subtle` 칸, 기분 아이콘 자리는 비움), 오늘 이후 날짜는 선택할 수 없습니다. 선택한 날에 일기가 없으면 아래 안내 박스에 "이 날은 끄적이지 않았어요."가 나옵니다.
 - **Swipe delete:** 카드를 왼쪽으로 밀면 47px 폭의 `danger` 칸이 나옵니다. 칸은 오른쪽 모서리만 12px 둥글고 왼쪽은 직각이며, 열린 카드의 오른쪽 모서리도 직각이 됩니다.
 - **Icons:** 아이콘은 `lucide-react` 하나만 씁니다(로고 `logo.png`만 예외). 선 굵기는 2 하나, 크기는 탭·머리글·평가·북마크 24px처럼 정해 둔 값, 색은 글자색(`currentColor`)입니다. 탭은 `House`·`PencilLine`·`Bookmark`·`User`, 머리글은 `Bell`·`Info`, 평가는 `ThumbsUp`·`ThumbsDown`, 검색은 `Search`·`CircleX`, 펼침과 달력 이동은 `ChevronDown`·`ChevronLeft`·`ChevronRight`, 삭제는 `Trash2`입니다. 북마크와 선택한 👍/👎만 `fill="currentColor"`로 채워 상태를 보여 줍니다.
 - **Mood icons:** 최고예요 `Laugh`, 좋아요 `Smile`, 그저 그래요 `Meh`, 별로예요 `Frown`, 최악이에요 `Angry`를 `mood-*` 색으로 씁니다. 달력 칸 18px, 제목 옆 20px, 선택·이미 쓴 일기 30px에서 모두 같은 아이콘입니다. "오늘은 이미 한 줄 일기를 끄적였어요" 화면에서 기분 아이콘과 라벨 사이는 8px입니다.
