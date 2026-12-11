@@ -6,6 +6,8 @@ vi.mock("@amplitude/analytics-browser", () => ({ init, track: sdkTrack }));
 
 let data: Map<string, string>;
 let search: string;
+let referrer: string;
+let userAgent: string;
 
 beforeEach(() => {
   vi.resetModules();
@@ -13,6 +15,18 @@ beforeEach(() => {
   sdkTrack.mockClear();
   data = new Map();
   search = "";
+  referrer = "";
+  userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  vi.stubGlobal("navigator", {
+    get userAgent() {
+      return userAgent;
+    },
+  });
+  vi.stubGlobal("document", {
+    get referrer() {
+      return referrer;
+    },
+  });
   vi.stubGlobal("window", {
     localStorage: {
       getItem: (key: string) => data.get(key) ?? null,
@@ -20,6 +34,7 @@ beforeEach(() => {
       removeItem: (key: string) => void data.delete(key),
     },
     location: {
+      hostname: "kkeujeokk.vercel.app",
       get search() {
         return search;
       },
@@ -190,5 +205,145 @@ describe("내부 트래픽 표시", () => {
     track("calendar_viewed");
     await flush();
     expect(data.get(INTERNAL_KEY)).toBe("true");
+  });
+});
+
+describe("유입 경로(referrer, utm_source)", () => {
+  const sent = async () => {
+    vi.stubEnv("NEXT_PUBLIC_AMPLITUDE_API_KEY", "test-key");
+    vi.stubEnv("NODE_ENV", "production");
+    return load();
+  };
+
+  it("유입 경로가 없으면 속성을 붙이지 않는다", async () => {
+    const { track, SOURCE_KEY } = await sent();
+    track("calendar_viewed");
+    await flush();
+    expect(sdkTrack.mock.calls[0][1]).toEqual({ days_since_first_visit: 0, is_internal: false });
+    expect(data.get(SOURCE_KEY)).toBe("{}");
+  });
+
+  it("referrer는 주소 전체가 아니라 도메인만 붙이고 www.는 뗀다", async () => {
+    const { track } = await sent();
+    referrer = "https://www.Google.com/search?q=%EC%9D%BC%EA%B8%B0&x=1";
+    track("calendar_viewed");
+    await flush();
+    expect(sdkTrack.mock.calls[0][1].referrer).toBe("google.com");
+  });
+
+  it("utm_source는 소문자로 바꿔 붙이고, 이상한 값은 버린다", async () => {
+    const { track } = await sent();
+    search = "?utm_source=Instagram&utm_medium=bio";
+    track("calendar_viewed");
+    await flush();
+    expect(sdkTrack.mock.calls[0][1].utm_source).toBe("instagram");
+  });
+
+  it("utm_source에 문장이나 긴 값이 오면 붙이지 않는다", async () => {
+    const { track } = await sent();
+    search = `?utm_source=${encodeURIComponent("오늘 김치찌개를 먹었다")}`;
+    track("calendar_viewed");
+    search = `?utm_source=${"a".repeat(65)}`;
+    track("saved_list_viewed");
+    await flush();
+    expect(sdkTrack.mock.calls.map((call) => "utm_source" in call[1])).toEqual([false, false]);
+  });
+
+  it("첫 방문 값을 저장해 이후 이벤트와 이후 방문에도 같은 값을 붙인다", async () => {
+    const { track, SOURCE_KEY } = await sent();
+    referrer = "https://l.instagram.com/";
+    search = "?utm_source=insta";
+    track("landing_viewed");
+    // 다른 주소·다른 유입으로 다시 와도 첫 값 그대로
+    referrer = "https://news.naver.com/";
+    search = "?utm_source=blog";
+    track("calendar_viewed");
+    await flush();
+    expect(data.get(SOURCE_KEY)).toBe('{"referrer":"l.instagram.com","utm_source":"insta"}');
+    for (const call of sdkTrack.mock.calls) {
+      expect(call[1]).toMatchObject({ referrer: "l.instagram.com", utm_source: "insta" });
+    }
+  });
+
+  it("직접 접속한 첫 방문은 이후에 다른 곳에서 와도 출처 없음으로 둔다", async () => {
+    const { track } = await sent();
+    track("landing_viewed");
+    referrer = "https://news.naver.com/";
+    track("calendar_viewed");
+    await flush();
+    expect(sdkTrack.mock.calls.every((call) => !("referrer" in call[1]))).toBe(true);
+  });
+
+  it("우리 사이트 안에서 온 referrer는 쓰지 않는다", async () => {
+    const { track } = await sent();
+    referrer = "https://kkeujeokk.vercel.app/write";
+    track("calendar_viewed");
+    await flush();
+    expect("referrer" in sdkTrack.mock.calls[0][1]).toBe(false);
+  });
+
+  it("저장된 값이 깨져 있으면 이번 방문 값으로 다시 저장한다", async () => {
+    const { track, SOURCE_KEY } = await sent();
+    data.set(SOURCE_KEY, "not json");
+    referrer = "https://t.co/abc";
+    track("calendar_viewed");
+    await flush();
+    expect(sdkTrack.mock.calls[0][1].referrer).toBe("t.co");
+    expect(data.get(SOURCE_KEY)).toBe('{"referrer":"t.co"}');
+  });
+});
+
+describe("봇 걸러내기", () => {
+  const bots = [
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Bytespider; spider-feedback@bytedance.com)",
+    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+    "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+    "Twitterbot/1.0",
+    "WhatsApp/2.23.20.0 A",
+    "TelegramBot (like TwitterBot)",
+    "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
+    "LinkedInBot/1.0 (compatible; Mozilla/5.0; Apache-HttpClient +http://www.linkedin.com)",
+    "kakaotalk-scrap/1.0 (+https://devtalk.kakao.com/)",
+    "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/534+ (KHTML, like Gecko) BingPreview/1.0b",
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 11) Chrome/119.0 Mobile Safari/537.36 Chrome-Lighthouse",
+    "python-requests/2.31.0",
+    "curl/8.4.0",
+  ];
+  const people = [
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36 KAKAOTALK 2510230",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 350.0.0",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:132.0) Gecko/20100101 Firefox/132.0",
+  ];
+
+  it("크롤러, 링크 미리보기, 헤드리스, 스크립트 에이전트는 봇으로 본다", async () => {
+    const { isBot } = await load();
+    for (const agent of bots) expect(isBot(agent), agent).toBe(true);
+  });
+
+  it("실제 브라우저와 앱 안 브라우저는 봇으로 보지 않는다", async () => {
+    const { isBot } = await load();
+    for (const agent of people) expect(isBot(agent), agent).toBe(false);
+    expect(isBot("")).toBe(false);
+    expect(isBot(undefined)).toBe(false);
+  });
+
+  it("봇이면 Amplitude로도 콘솔로도 보내지 않고 저장소도 건드리지 않는다", async () => {
+    vi.stubEnv("NEXT_PUBLIC_AMPLITUDE_API_KEY", "test-key");
+    vi.stubEnv("NODE_ENV", "production");
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
+    userAgent = bots[0];
+    search = "?internal=1&utm_source=x";
+    const { track } = await load();
+    track("landing_viewed");
+    await flush();
+    expect(init).not.toHaveBeenCalled();
+    expect(sdkTrack).not.toHaveBeenCalled();
+    expect(log).not.toHaveBeenCalled();
+    expect(data.size).toBe(0);
   });
 });

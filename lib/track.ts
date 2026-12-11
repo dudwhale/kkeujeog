@@ -10,6 +10,8 @@ import type { QuestionType, Rating } from "./types";
 export const FIRST_VISIT_KEY = "kkeujeokk:firstVisit";
 /** 이 기기의 이벤트를 내부 트래픽(is_internal)으로 표시한다. ?internal=1로 켜고 ?internal=0으로 끈다. */
 export const INTERNAL_KEY = "kkeujeokk:internal";
+/** 첫 방문 때의 유입 경로(referrer, utm_source). 한 번 저장하면 덮어쓰지 않는다. */
+export const SOURCE_KEY = "kkeujeokk:source";
 
 export type PreviewLocation = "done" | "today_view";
 
@@ -89,6 +91,73 @@ function isInternal(): boolean {
   }
 }
 
+/** 검색 크롤러, 링크 미리보기(메신저·SNS), 헤드리스 브라우저의 사용자 에이전트. 실제 사용자의 앱 안 브라우저(예: KAKAOTALK)는 해당하지 않는다. */
+const BOT_AGENT =
+  /bot\b|crawl|spider|slurp|scraper|headless|lighthouse|preview|facebookexternalhit|facebot|embedly|whatsapp\/|kakaotalk-scrap|vkshare|pinterest|python-requests|curl\/|wget\/|node-fetch|axios\//i;
+
+/** 사용자 에이전트가 봇(크롤러, 링크 미리보기)으로 보이면 true. 값이 없으면 사람으로 본다. */
+export function isBot(userAgent: string | undefined | null): boolean {
+  return !!userAgent && BOT_AGENT.test(userAgent);
+}
+
+type Source = { referrer?: string; utm_source?: string };
+
+/** 유입 도메인. 주소 전체는 담지 않고 호스트만 남긴다. 직접 접속이거나 우리 사이트 안에서 온 것이면 없다. */
+function referrerDomain(): string | undefined {
+  try {
+    const referrer = globalThis.document?.referrer;
+    if (!referrer) return undefined;
+    const host = new URL(referrer).hostname.toLowerCase().replace(/^www\./, "");
+    const own = (window.location?.hostname ?? "").toLowerCase().replace(/^www\./, "");
+    if (!host || host === own || host.length > 100) return undefined;
+    return host;
+  } catch {
+    return undefined;
+  }
+}
+
+/** utm_source 값. 소문자 영문·숫자·`_`·`.`·`-` 64자 이내만 받고 그 밖은 버린다. */
+function utmSource(): string | undefined {
+  try {
+    const value = new URLSearchParams(window.location?.search ?? "").get("utm_source")?.trim().toLowerCase();
+    return value && /^[a-z0-9_.-]{1,64}$/.test(value) ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function readSource(raw: string | null): Source | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const { referrer, utm_source } = parsed as Source;
+    return {
+      ...(typeof referrer === "string" && referrer ? { referrer } : {}),
+      ...(typeof utm_source === "string" && utm_source ? { utm_source } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 첫 방문 때의 유입 경로를 저장해 두고 모든 이벤트에 같은 값을 붙인다. 값이 없어도 "없음"으로 저장해 이후 방문의 출처로 덮어쓰지 않는다.
+ * 저장소를 쓸 수 없으면 이번 방문의 값만 쓴다.
+ */
+function firstSource(): Source {
+  try {
+    const stored = readSource(window.localStorage.getItem(SOURCE_KEY));
+    if (stored) return stored;
+    const source: Source = { referrer: referrerDomain(), utm_source: utmSource() };
+    const clean = readSource(JSON.stringify(source)) ?? {};
+    window.localStorage.setItem(SOURCE_KEY, JSON.stringify(clean));
+    return clean;
+  } catch {
+    return { referrer: referrerDomain(), utm_source: utmSource() };
+  }
+}
+
 type PropertyValue = number | boolean | string | string[];
 
 /** 값이 이만큼 짧은 영문 소문자·숫자·밑줄이면 이름표(enum)로 본다. */
@@ -158,11 +227,16 @@ function loadAmplitude(apiKey: string): Promise<AmplitudeSdk | null> {
  *
  * - `NEXT_PUBLIC_AMPLITUDE_API_KEY`가 있고 개발 환경(`NODE_ENV=development`)이 아니면 Amplitude로 보낸다.
  * - 그 밖에는(키가 없거나 로컬 개발) 콘솔에만 기록한다.
+ * - 사용자 에이전트가 봇이면 아무것도 하지 않는다.
  */
 export function track<Name extends keyof Events>(name: Name, ...[properties]: Args<Name>): void {
+  if (isBot(globalThis.navigator?.userAgent)) return; // 봇은 이벤트도, 첫 방문 기록도 남기지 않는다.
   applyInternalParam();
+  const { referrer, utm_source } = firstSource();
   const payload = {
     ...sanitizeProperties(properties),
+    ...(referrer ? { referrer } : {}),
+    ...(utm_source ? { utm_source } : {}),
     days_since_first_visit: daysSinceFirstVisit(),
     is_internal: isInternal(),
   };

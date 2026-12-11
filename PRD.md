@@ -843,6 +843,7 @@ type SavedExpression = {
 | `kkeujeokk:diaries` | `DiaryStore` |
 | `kkeujeokk:saved` | `SavedExpression[]` |
 | `kkeujeokk:firstVisit` | 첫 방문일 `YYYY-MM-DD` (기기 현지 날짜) |
+| `kkeujeokk:source` | 첫 방문 때의 유입 경로 `{ referrer?, utm_source? }` (6.7) |
 | `kkeujeokk:reviewPrompt` | `ReviewPromptState` (F5) |
 
 | `sessionStorage` 키 | 값 |
@@ -894,15 +895,19 @@ type SavedExpression = {
 | `review_dismissed` | 평가 모달을 "다음에 할게요", 딤드 누르기, Esc로 닫을 때 | `answered_count`: 닫기 전에 답한 질문 수(Q1~Q3, Q4는 칩을 골랐을 때 센다. 0~4) |
 
 공통 속성
-- **모든 이벤트**에 `days_since_first_visit`과 `is_internal`을 담는다. 이 속성은 `track()` 함수 안에서 붙인다.
+- **모든 이벤트**에 `days_since_first_visit`과 `is_internal`을 담고, 값이 있으면 `referrer`와 `utm_source`도 담는다. 이 속성은 `track()` 함수 안에서 붙인다.
 - `days_since_first_visit`: 첫 방문한 날은 0이다. 첫 방문일은 `localStorage`의 `kkeujeokk:firstVisit`에 저장한다. 값이 없을 때만 쓰고, 덮어쓰지 않는다.
 - `is_internal`(참/거짓): 내부 트래픽 표시다. 주소에 `?internal=1`로 접속하면 `localStorage`의 `kkeujeokk:internal`에 `true`를 저장하고, 이후 그 기기의 모든 이벤트는 `is_internal: true`다. `?internal=0`으로 접속하면 지운다. 표시가 없으면 `false`다. 내부 트래픽도 Amplitude로 보내고, 분석할 때 `is_internal = false`로 거른다.
+- `referrer`(유입 경로 도메인): 첫 방문 때 `document.referrer`의 **도메인만** 담는다(`https://www.google.com/search?q=...` → `google.com`). 소문자로 바꾸고 앞의 `www.`는 뗀다. 주소 경로와 검색어는 담지 않는다. 직접 접속했거나 우리 사이트 안에서 온 것이면 속성을 붙이지 않는다.
+- `utm_source`(있으면): 첫 방문 주소의 `?utm_source=` 값. 소문자로 바꾸고, 영문 소문자·숫자·`_`·`.`·`-` 64자 이내가 아니면 버린다. 주소에 없으면 속성을 붙이지 않는다.
+- 유입 경로 저장: 첫 방문 때의 값을 `localStorage`의 `kkeujeokk:source`에 `{ referrer?, utm_source? }`로 저장하고, 이후 모든 이벤트에 같은 값을 붙인다. 값이 없는 첫 방문도 "없음"으로 저장하므로 나중 방문의 출처로 덮어쓰지 않는다. 저장된 값이 깨져 있으면 이번 방문의 값으로 다시 저장한다. 이 두 속성은 도메인·이름표라 일반 속성 필터(아래 규칙) 대신 위 규칙으로 따로 거른다.
 - 사용자 구분: 로그인이 없으므로 사용자 ID는 두지 않고 Amplitude의 **device ID**(기기 기준)를 그대로 쓴다.
 
 전송 방식
 - 이벤트 전송은 **`track()` 함수 하나**로 모은다. 화면 코드에서 수집 도구를 직접 호출하지 않는다.
 - M1~M3: 콘솔에만 기록한다.
 - M4: `track()` 내부를 **Amplitude Browser SDK**(`@amplitude/analytics-browser`)로 교체했다. 호출하는 쪽은 바꾸지 않았다.
+- **봇은 보내지 않는다.** 사용자 에이전트(`navigator.userAgent`)가 검색 크롤러(`Googlebot` 등), 링크 미리보기(`facebookexternalhit`, `Slackbot`, `Twitterbot`, `WhatsApp`, `kakaotalk-scrap` 등), 헤드리스 브라우저(`HeadlessChrome`, `Lighthouse`), 스크립트(`curl`, `python-requests` 등)로 보이면 `track()`은 아무것도 하지 않는다. Amplitude로도 콘솔로도 보내지 않고 `localStorage`에도 쓰지 않는다(첫 방문일, 유입 경로 포함). 카카오톡·인스타그램 같은 앱 안 브라우저는 실제 사용자라 보낸다. 사용자 에이전트를 속이는 봇은 거르지 못한다.
 - 환경 변수 `NEXT_PUBLIC_AMPLITUDE_API_KEY`가 **없으면** 콘솔에만 기록한다. 로컬 개발(`NODE_ENV=development`)에서는 값이 있어도 Amplitude로 보내지 않고 콘솔에만 기록한다. 그 밖(프로덕션)에서 값이 있을 때만 Amplitude로 보내고, 이때는 콘솔에 기록하지 않는다.
 - 이 키는 빌드할 때 코드에 들어가므로 Vercel에 설정한 뒤 **다시 배포**해야 적용된다.
 
@@ -1147,6 +1152,7 @@ type SavedExpression = {
 | 87 | 토큰 연결 | `theme.css`(DESIGN.md 내보내기)를 `globals.css`의 `@theme static` 블록으로 옮기고, shadcn 변수(`--primary`, `--background` 등)와 프로젝트 이름(`bg-bg`, `text-fg` 등)이 DESIGN.md 토큰을 가리키게 한다(5.2 대응표). `--token-color-*`, `--mood-1~5`, `--spacing-app-max`, `.dark` 값을 없앤다. 화면 변화는 탭 바 캡슐 모서리 14→16px, 카테고리 태그 6→4px, 시트 위쪽 모서리 22→24px, 팝업 글자색 `#0a0a0a`→`#111`, 대체 글꼴에서 Segoe UI 제외로 모두 DESIGN.md 값에 맞춘 것이고 레이아웃은 그대로다. **이유**: 토큰 값을 한 곳(DESIGN.md)에서만 고치도록 하기 위해서다 | 5.2 |
 
 | 88 | Amplitude 연결(M4) | `track()` 안에서만 `@amplitude/analytics-browser`로 보낸다(호출하는 쪽은 그대로). 키(`NEXT_PUBLIC_AMPLITUDE_API_KEY`)가 없거나 로컬 개발이면 콘솔에만 기록한다. 자동 수집·원격 설정·진단은 모두 끄고 세션 리플레이는 쓰지 않는다. 사용자 ID 없이 device ID를 쓴다. 모든 이벤트에 `is_internal`을 더하고 `?internal=1`/`0`으로 켜고 끈다(키 `kkeujeokk:internal`). 속성 값은 숫자·참/거짓·짧은 이름표만 통과시키는 필터를 둔다. 6.7의 이벤트 25개를 코드와 대조하는 테스트와 `TRACKING.md`를 만든다. **이유**: 키를 넣기 전·로컬 개발 중에는 실제 데이터에 섞이지 않게 하고, 일기 내용이 실수로라도 외부로 나가지 않게 하며, 팀·친구의 접속을 지표에서 빼기 위해서다 | 6.2, 6.7, 8.1 |
+| 89 | 유입 경로와 봇 제외 | 모든 이벤트에 `referrer`(도메인만)와 `utm_source`(있으면)를 붙인다. 첫 방문 값을 `kkeujeokk:source`에 저장해 이후 이벤트에도 같은 값을 쓴다(값이 없는 첫 방문도 "없음"으로 저장). 사용자 에이전트가 크롤러·링크 미리보기·헤드리스·스크립트로 보이면 `track()`이 아무것도 보내지 않고 저장소도 쓰지 않는다. **이유**: 어떤 경로로 들어온 사람이 첫 일기를 완성하는지 보기 위해서고, 공유 링크를 메신저가 미리보기로 열 때 생기는 가짜 `landing_viewed`가 분모(8.1)를 부풀리지 않게 하기 위해서다. 주소 전체가 아닌 도메인만 담는 것은 검색어 같은 내용이 섞이지 않게 하기 위해서다 | 6.7, 8.1 |
 
 
 ### 남은 확인 사항
