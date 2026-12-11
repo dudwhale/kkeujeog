@@ -30,7 +30,7 @@ export function InfoSheet({ open, onOpenChange }: { open: boolean; onOpenChange:
       <SheetContent
         side="bottom"
         showCloseButton={false}
-        className="max-h-[85dvh] gap-0 rounded-t-3xl border-t-0 p-4 pt-2 pb-[max(2rem,calc(1rem+env(safe-area-inset-bottom)))] shadow-none data-[side=bottom]:border-t-0"
+        className="max-h-[85dvh] gap-0 rounded-t-sheet border-t-0 p-4 pt-2 pb-[max(2rem,calc(1rem+env(safe-area-inset-bottom)))] shadow-none data-[side=bottom]:border-t-0"
       >
         <div aria-hidden className="mx-auto h-1 w-8 shrink-0 rounded-full bg-fg" />
         <SheetTitle className="mt-5 text-center text-lg leading-[1.4] font-semibold">오늘 일기 안내</SheetTitle>

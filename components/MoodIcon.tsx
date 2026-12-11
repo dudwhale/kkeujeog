@@ -1,7 +1,7 @@
 import { Angry, Frown, Laugh, Meh, Smile, type LucideIcon } from "lucide-react";
 import type { Mood } from "@/lib/mood";
 
-/** 5 최고예요 → 1 최악이에요. 표정으로도 구별된다. 색은 .mood-N 클래스(--mood-N)가 준다. */
+/** 5 최고예요 → 1 최악이에요. 표정으로도 구별된다. 색은 .mood-N 클래스(DESIGN.md의 mood-* 토큰)가 준다. */
 const ICONS: Record<Mood, LucideIcon> = {
   5: Laugh,
   4: Smile,

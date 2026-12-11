@@ -3,7 +3,7 @@
 > 부담없이 끄적끄적, 오늘 한 줄 영어 일기
 
 - 작성일: 2026-12-07
-- 최종 수정: 2026-12-11 (다시 볼 때 만족도 평가 F5·모달·이벤트 3개·보조 지표 추가, 오늘 일기 안내 시트를 시안(write-info)으로 교체하고 표현 노트의 안내 삭제, 일기 없는 날짜도 선택 가능, 홈은 선택 없이 시작, 좌우 여백 20px, 하단 탭 바 위 간격 8px, 헤드라인 semibold, 라디오 시안 모양, 아이콘을 Lucide 하나로 통일, 오늘 날짜 박스, 자간 -0.4%, 모바일 전용 전환, 머리말 형태 변경: 사이드바·2열·데스크톱 레이아웃 삭제, 앱 영역 최대 430px. 12-09: 기분 필수, 세션 첫 화면 규칙, 안내 바텀시트, 시트 딤드, 시안 아이콘과 로고, 연도 범위, 달력 숫자·아이콘 크기, 삭제 슬라이드 모양, 글자 크기. 현행화: 홈 구성, 탭 4개, 완료 화면, 표현 노트 화면, 색 토큰, 글꼴)
+- 최종 수정: 2026-12-11 (DESIGN.md 토큰을 globals.css와 shadcn 변수에 연결, 다시 볼 때 만족도 평가 F5·모달·이벤트 3개·보조 지표 추가, 오늘 일기 안내 시트를 시안(write-info)으로 교체하고 표현 노트의 안내 삭제, 일기 없는 날짜도 선택 가능, 홈은 선택 없이 시작, 좌우 여백 20px, 하단 탭 바 위 간격 8px, 헤드라인 semibold, 라디오 시안 모양, 아이콘을 Lucide 하나로 통일, 오늘 날짜 박스, 자간 -0.4%, 모바일 전용 전환, 머리말 형태 변경: 사이드바·2열·데스크톱 레이아웃 삭제, 앱 영역 최대 430px. 12-09: 기분 필수, 세션 첫 화면 규칙, 안내 바텀시트, 시트 딤드, 시안 아이콘과 로고, 연도 범위, 달력 숫자·아이콘 크기, 삭제 슬라이드 모양, 글자 크기. 현행화: 홈 구성, 탭 4개, 완료 화면, 표현 노트 화면, 색 토큰, 글꼴)
 - 형태: 모바일 전용 웹앱
 - 기술: Next.js + Tailwind CSS + shadcn/ui(base-vega, Base UI)
 - AI: Anthropic Claude API
@@ -76,13 +76,13 @@
 
 | 값 | 라벨 | 색 토큰 |
 |---|---|---|
-| 5 | 최고예요 | `--mood-5` |
-| 4 | 좋아요 | `--mood-4` |
-| 3 | 그저 그래요 | `--mood-3` |
-| 2 | 별로예요 | `--mood-2` |
-| 1 | 최악이에요 | `--mood-1` |
+| 5 | 최고예요 | `--color-mood-great` |
+| 4 | 좋아요 | `--color-mood-good` |
+| 3 | 그저 그래요 | `--color-mood-neutral` |
+| 2 | 별로예요 | `--color-mood-bad` |
+| 1 | 최악이에요 | `--color-mood-awful` |
 
-- 시스템 이모지 대신 Lucide 얼굴 아이콘 5개(최고예요 `Laugh`, 좋아요 `Smile`, 그저 그래요 `Meh`, 별로예요 `Frown`, 최악이에요 `Angry`)를 쓴다. 색은 기분 토큰(`--mood-1~5`)을 아이콘 색으로 쓴다. (파일: `components/MoodIcon.tsx`, 규칙은 5.4)
+- 시스템 이모지 대신 Lucide 얼굴 아이콘 5개(최고예요 `Laugh`, 좋아요 `Smile`, 그저 그래요 `Meh`, 별로예요 `Frown`, 최악이에요 `Angry`)를 쓴다. 색은 기분 토큰(`--color-mood-*`)을 아이콘 색으로 쓴다. (파일: `components/MoodIcon.tsx`, 규칙은 5.4)
 - 5 → 1 순서로 가로 배치하고, 아이콘 아래에 라벨을 항상 표시한다.
 - 색만으로 구별하지 않는다. 얼굴 표정과 라벨이 서로 달라야 한다.
 
@@ -372,7 +372,7 @@
 - 아이콘 아래에 **텍스트 라벨을 항상 표시**한다. 아이콘만 보이는 상태는 없다.
 - 활성 탭은 **노랑 캡슐 배경(`--color-highlight`) + 진한 아이콘 + 굵은 라벨**로 표시한다. 아이콘 모양은 활성·비활성이 같고, 채우지 않는다.
 - 하단 탭 바의 캡슐은 **아이콘과 라벨을 함께 감싸고** 크기를 **56×50px로 고정**한다. 모든 탭에서 크기가 같다.
-- 탭 바 위쪽 선에서 캡슐까지 **8px**을 띄운다. 캡슐 아래는 7px이고, 탭 바 높이는 **65px**이다(`--token-tabbar-height`). 토스트와 본문 아래 여백도 이 높이를 따른다.
+- 탭 바 위쪽 선에서 캡슐까지 **8px**을 띄운다. 캡슐 아래는 7px이고, 탭 바 높이는 **65px**이다(`--spacing-tabbar-height`). 토스트와 본문 아래 여백도 이 높이를 따른다.
 - 활성 아이콘·라벨은 `--color-fg`, 비활성은 `--color-fg-muted`를 쓴다.
 - 탭 아이콘 크기는 디자인 토큰으로 관리한다: 24px 하나. 하단 탭 바의 라벨은 10px이다.
 
@@ -555,8 +555,9 @@ F5의 모달이다. 바텀 시트(4.9)가 아니라 **화면 가운데에 뜨는
 최종 비주얼은 별도로 적용하므로, 스타일 값은 한 곳에 모은다.
 
 - 색, 글꼴, 간격, 모서리 둥글기 등은 CSS 변수(디자인 토큰)로 정의한다.
-- 정의 위치는 `app/globals.css` 한 곳으로 한다.
-- 색 토큰은 용도별로 나눈다.
+- 값의 기준은 `DESIGN.md`다. `theme.css`는 그 내보내기이고(`npx @google/design.md export --format css-tailwind DESIGN.md > theme.css`), `app/globals.css`의 `@theme static` 블록이 이를 그대로 옮긴 것이다. 두 곳이 같은지는 `tests/theme.test.ts`가 확인한다. DESIGN.md를 고치면 theme.css를 다시 내보내고 이 블록을 맞춘다.
+- shadcn 변수(`--primary`, `--background` 등)는 값을 따로 적지 않고 DESIGN.md 토큰을 가리킨다. 아래 "이름 대응표" 참고.
+- 색 토큰은 용도별로 나눈다. (아래 표의 `--color-*` 이름은 프로젝트에서 쓰는 이름이고, DESIGN.md 이름과 같은 것은 대응표에 적었다)
 
 | 토큰 | 값 | 용도 |
 |---|---|---|
@@ -571,25 +572,49 @@ F5의 모달이다. 바텀 시트(4.9)가 아니라 **화면 가운데에 뜨는
 | `--color-line` | `#d9d9d9` | 테두리 |
 | `--color-danger` | `#fd6868` | 삭제 칸 |
 | `--color-inverse` | `#333333` | 토스트 바탕 |
-| `--mood-5` | `#70aaff` (파랑) | 기분 "최고예요" |
-| `--mood-4` | `#79c884` (초록) | 기분 "좋아요" |
-| `--mood-3` | `#b8bdc8` (회색) | 기분 "그저 그래요" |
-| `--mood-2` | `#ffc170` (주황) | 기분 "별로예요" |
-| `--mood-1` | `#fd6868` (빨강) | 기분 "최악이에요" |
+| `--color-mood-great` | `#70aaff` (파랑) | 기분 "최고예요" |
+| `--color-mood-good` | `#79c884` (초록) | 기분 "좋아요" |
+| `--color-mood-neutral` | `#b8bdc8` (회색) | 기분 "그저 그래요" |
+| `--color-mood-bad` | `#ffc170` (주황) | 기분 "별로예요" |
+| `--color-mood-awful` | `#fd6868` (빨강) | 기분 "최악이에요" |
 
-- 글꼴 토큰: `--token-font-sans`(Pretendard). 자간은 모든 글자에 -0.4%(`letter-spacing: -0.004em`) 하나다. 글자 크기는 시안의 글자 폭을 재서 맞췄다. 페이지 제목 18px, 헤드라인·일기 제목 22px(semibold, 600), 본문 14~16px, 라벨·보조 12~13px, 탭 라벨 10px. 입력창만 iOS 자동 확대를 막으려고 16px을 쓴다.
+- 글꼴 토큰: `--font-body-md`(Pretendard 목록. `font-sans`가 이를 가리킨다). 자간은 모든 글자에 -0.4%(`letter-spacing: -0.004em`) 하나다. 글자 크기는 시안의 글자 폭을 재서 맞췄다. 페이지 제목 18px, 헤드라인·일기 제목 22px(semibold, 600), 본문 14~16px, 라벨·보조 12~13px, 탭 라벨 10px. 입력창만 iOS 자동 확대를 막으려고 16px을 쓴다.
 - 질문 카드의 라디오: 지름 20px. 선택하지 않으면 옅은 회색 테두리의 원, 선택하면 검은 원 한가운데에 지름 9px의 흰 구멍이 있는 도넛 모양(시안, `design/write-typing.png`)
 - 아이콘 토큰: 크기 24px, 선 굵기 2(`--token-icon-stroke`). 5.4 참고
 - `--color-overlay`: `rgb(0 0 0 / 0.4)`. 바텀시트 뒤의 딤드
-- 레이아웃 토큰: `--layout-app-max` 430px 하나. 앱 영역의 최대 폭이다. (사이드바 폭, 틀, 콘텐츠 폭, 캘린더 2열 토큰은 없다)
+- 레이아웃 토큰: `--spacing-app-max` 430px(`max-w-app`), `--spacing-tabbar-height` 65px, `--spacing-page-gutter` 20px. 앱 영역의 최대 폭이다. (사이드바 폭, 틀, 콘텐츠 폭, 캘린더 2열 토큰은 없다)
 - Tailwind 테마는 이 CSS 변수를 참조한다.
+
+이름 대응표 (DESIGN.md 토큰 → 프로젝트 클래스 → shadcn 변수)
+
+| DESIGN.md 토큰 | 프로젝트 클래스 | shadcn 변수 |
+|---|---|---|
+| `background` | `bg-bg` | `--background`, `--card`, `--popover` |
+| `foreground` | `text-fg` | `--foreground`, `--popover-foreground`, `--accent-foreground`, `--ring` |
+| `text-body` | `text-text-body` | `--card-foreground` |
+| `muted-foreground` | `text-fg-muted` | `--muted-foreground` |
+| `surface` | `bg-surface` | `--muted`, `--accent` |
+| `border` | `border-line` | `--border`, `--input` |
+| `primary` | `bg-primary`, `bg-highlight` | `--primary` |
+| `on-primary` | `text-on-primary` | `--primary-foreground` |
+| `secondary`, `on-secondary` | `bg-secondary` | `--secondary`, `--secondary-foreground` |
+| `inverse-surface` | `bg-inverse` | 없음 |
+| `danger` | `bg-danger` | `--destructive` |
+| `primary-subtle`, `placeholder`, `overlay`, `mood-*` | 이름 같음 | 없음 |
+| `rounded.md` / `rounded.lg` | `rounded-box` / `rounded-card` | `--radius-md` / `--radius-lg` |
+| `rounded.sheet` | `rounded-t-sheet` | 없음 |
+| `spacing.app-max` | `max-w-app` | 없음 |
+
+- DESIGN.md에 없는 값: `--chart-1~5`(차트를 쓰지 않는다. shadcn 기본 회색), 비활성 주요 버튼 바탕 `#fff9d7`(`--color-primary-disabled`, 본문에만 있음), 간격 단위(rem으로 둬서 글자 크기 설정을 따른다).
+- shadcn 컴포넌트가 쓰는 모서리 이름 `rounded-sm/md/lg/xl`은 DESIGN.md 값(4·8·12·16px)을 따른다.
+- 다크 모드는 쓰지 않으므로 `.dark` 값을 두지 않는다. (3.2 Won't)
 - 컴포넌트에 색상 코드나 임의 값을 직접 쓰지 않는다.
 - 목표: 토큰만 바꿔도 색과 글꼴이 전체 화면에 반영된다.
 
 ### 5.3 레이아웃
 
 - **모바일 전용 웹앱**(브라우저 접속). 지원 폭은 360~430px, 디자인 기준은 390px이다.
-- 화면이 430px보다 넓으면(PC, 태블릿) 앱 영역을 최대 430px(`--layout-app-max`)로 가운데 정렬하고, 바깥은 연회색(`--color-surface`) 바탕으로 둔다.
+- 화면이 430px보다 넓으면(PC, 태블릿) 앱 영역을 최대 430px(`--spacing-app-max`)로 가운데 정렬하고, 바깥은 연회색(`--color-surface`) 바탕으로 둔다.
 - 브레이크포인트(1024px), 좌측 사이드바, 넓은 화면용 틀과 콘텐츠 폭, 홈 캘린더 2열은 없다. 이전 데스크톱 설계는 3.3 Later에 참고용으로 남겼다.
 - 내비게이션은 화면 폭과 상관없이 하단 탭 바 하나다. 탭 데이터는 `components/navigation.ts` 한 곳에 둔다. (4.2)
 - **화면에 고정된 요소**(하단 탭 바, 바텀시트, 딤드, 토스트)는 브라우저 전체 폭이 아니라 앱 영역(최대 430px) 안에 맞춘다. PC에서 열어도 앱 영역 밖으로 넓게 펼쳐지지 않는다.
@@ -614,7 +639,7 @@ F5의 모달이다. 바텀 시트(4.9)가 아니라 **화면 가운데에 뜨는
 |---|---|
 | 선 굵기 | 앱 전체 하나, **2**(`--token-icon-stroke`). 개별 아이콘에서 `strokeWidth`를 따로 주지 않는다 |
 | 크기 | 기존 토큰을 쓴다. 탭·머리글·평가·북마크 24px, 달력 칸 기분 18px, 결과·상세 제목 옆 기분 20px, 기분 선택·이미 쓴 일기 30px. 작은 보조 아이콘(되돌리기 16px, 삭제 20px)도 그대로 |
-| 색 | 글자색(`currentColor`)을 따른다. 활성 탭은 `--color-fg`, 비활성·보조는 `--color-fg-muted`. 예외는 기분 아이콘(`--mood-1~5`)과 완료 화면 그림 |
+| 색 | 글자색(`currentColor`)을 따른다. 활성 탭은 `--color-fg`, 비활성·보조는 `--color-fg-muted`. 예외는 기분 아이콘(`--color-mood-*`)과 완료 화면 그림 |
 | 접근성 | 장식이므로 `aria-hidden`. 이름은 옆의 글자나 버튼의 `aria-label`이 전달한다 |
 
 **활성 상태 표시**
@@ -632,7 +657,7 @@ F5의 모달이다. 바텀 시트(4.9)가 아니라 **화면 가운데에 뜨는
 | 핵심 표현의 저장 | `Bookmark` (저장하면 채움) |
 | 표현 노트: 검색 / 검색어 지우기 / 펼침 / 삭제 | `Search` / `CircleX` / `ChevronDown` / `Trash2` |
 | 달력·시트: 이전 달 / 다음 달 / 연월 선택 옆 화살표 | `ChevronLeft` / `ChevronRight` / `ChevronDown` |
-| 기분: 최고예요 / 좋아요 / 그저 그래요 / 별로예요 / 최악이에요 | `Laugh` / `Smile` / `Meh` / `Frown` / `Angry` (색은 `--mood-5` ~ `--mood-1`) |
+| 기분: 최고예요 / 좋아요 / 그저 그래요 / 별로예요 / 최악이에요 | `Laugh` / `Smile` / `Meh` / `Frown` / `Angry` (색은 `--color-mood-great` ~ `--color-mood-awful`) |
 | 시트·창 닫기, 완료·확인 | `X`, `Check` |
 | 완료 화면 그림 | `PencilLine` 64px을 `--color-primary` 배경 원 위에 둔다 |
 
@@ -1114,6 +1139,8 @@ type SavedExpression = {
 | 85 | 다시 볼 때 만족도 평가(F5) | 오늘 일기를 **홈 캘린더에서 직접 눌러 열거나**, **오늘 일기 탭에서 다시 볼 때** 0.8초 뒤 만족도 평가 모달(Q1 별 5개 필수, Q2·Q3 아이콘 3택 1, Q4 2점 이하일 때 단일 선택 칩)을 띄운다. 작성 흐름 안과 "홈으로" 직후에는 띄우지 않고, 같은 날 1번, "다음에 할게요" 누적 3번이면 중단한다. `DiaryEntry`에 `review`와 `writtenAt`을 더하고, 기록은 `kkeujeokk:reviewPrompt`에 둔다(키 앞머리는 기존 키와 같은 `kkeujeokk:`). 이벤트 3개와 보조 지표 5개를 추가한다. **이유**: 첨삭 만족도와 "내가 하려던 말"과의 일치, 혼자 쓸 자신감은 첨삭 직후가 아니라 다시 읽을 때 가장 잘 대답할 수 있고, 하루 한 번만 묻기 때문에 부담이 적다. "홈으로"는 83번 이후 오늘 일기를 자동으로 열지 않으므로 별도 예외 코드는 필요 없고, 사용자가 직접 연 경우에만 뜬다 | F5, 4.10, 6.6, 6.7, 8.1 |
 
 | 86 | 평가 모달 시안 반영 | F5 모달을 시안 `design/write-feedback.png`, `write-feedback-bad.png`로 바꾼다. ① Q2·Q3은 점 3개를 잇는 방식에서 **아이콘 원 3택 1**(라벨 항상 표시)로, ② Q1의 질문 글과 별 아래 라벨, "(선택)" 표시는 시안에 없어 뺀다(점수 라벨은 스크린리더용으로 남김), ③ 문구는 시안대로("같았나요?", "다음엔 이 표현들을 쓸 수 있을 것 같나요?"), ④ Q4는 **Q1 2점 이하일 때만, 단일 선택**, 값은 `awkward_english`·`over_corrected`·`hard_reason`·`too_easy`·`too_hard`·`etc`로 교체(85번의 3점 이하·복수 선택·값 5개를 대체). 저장 필드는 `painPoints`(0~1개 배열)로 두어 이벤트 `pain_points`와 맞춘다. **이유**: 시안의 문구와 구성을 우선하고, 아이콘 선택은 라벨이 늘 보여야 뜻을 알 수 있기 때문이다 | F5, 4.10, 6.6, 6.7, 8.1 |
+
+| 87 | 토큰 연결 | `theme.css`(DESIGN.md 내보내기)를 `globals.css`의 `@theme static` 블록으로 옮기고, shadcn 변수(`--primary`, `--background` 등)와 프로젝트 이름(`bg-bg`, `text-fg` 등)이 DESIGN.md 토큰을 가리키게 한다(5.2 대응표). `--token-color-*`, `--mood-1~5`, `--spacing-app-max`, `.dark` 값을 없앤다. 화면 변화는 탭 바 캡슐 모서리 14→16px, 카테고리 태그 6→4px, 시트 위쪽 모서리 22→24px, 팝업 글자색 `#0a0a0a`→`#111`, 대체 글꼴에서 Segoe UI 제외로 모두 DESIGN.md 값에 맞춘 것이고 레이아웃은 그대로다. **이유**: 토큰 값을 한 곳(DESIGN.md)에서만 고치도록 하기 위해서다 | 5.2 |
 
 
 ### 남은 확인 사항

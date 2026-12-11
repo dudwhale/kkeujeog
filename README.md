@@ -55,7 +55,7 @@ tests/                  단위 테스트
 
 ## 자주 바꾸는 것
 
-- **비주얼**: `app/globals.css`의 토큰(`--token-*`)과 `@layer components` 클래스를 수정합니다.
+- **비주얼**: `DESIGN.md`를 고친 뒤 `theme.css`를 다시 내보내고(`npx @google/design.md export --format css-tailwind DESIGN.md > theme.css`), `app/globals.css`의 `@theme static` 블록을 맞춥니다. 컴포넌트 모양은 `@layer components` 클래스에서 수정합니다.
 - **질문**: `data/questions.json`에 `{ "id", "type", "en", "ko", "example" }`를 둡니다. `type`은 `fact`, `feeling`, `pick`이며 날짜마다 유형별로 1개씩 보여줍니다(PRD 6.8). 개수를 바꾸면 날짜별 질문 순서가 달라집니다.
 - **탭과 아이콘**: `components/navigation.ts`를 수정합니다.
 - **이벤트 수집**: `lib/track.ts`의 `track` 함수를 바꿉니다. 지금은 콘솔에만 기록합니다.

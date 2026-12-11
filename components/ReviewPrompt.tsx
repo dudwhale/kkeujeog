@@ -274,7 +274,7 @@ export function ReviewPrompt({ entry, trigger }: Props) {
           initialFocus={popup}
           tabIndex={-1}
           showCloseButton={false}
-          className="max-h-[85dvh] w-[calc(100%-4rem)] max-w-[calc(var(--layout-app-max)-4rem)] gap-0 overflow-y-auto rounded-[16px] p-4 pt-[23px] ring-0"
+          className="max-h-[85dvh] w-[calc(100%-4rem)] max-w-[calc(var(--spacing-app-max)-4rem)] gap-0 overflow-y-auto rounded-[16px] p-4 pt-[23px] ring-0"
         >
           <DialogTitle className="text-center text-lg leading-[1.4] font-semibold">
             만족도 평가 및 리뷰
