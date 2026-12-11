@@ -74,7 +74,7 @@ MCP로 리텐션 차트의 표시 일수를 줄이는 설정을 찾지 못했다
 - 공식: `TOTALS(A)/TOTALS(B)*100`, 세그먼트 이름 `실사용자`, 기간 2026-12-12부터
 - `error_type` 값은 `timeout`, `network`, `server`, `rate_limited`, `global_limit`, `invalid_input`이다.
 - `rate_limited`는 IP별 하루 20회 제한, `global_limit`은 서비스 전체 하루 300회 제한이다. `global_limit`이 보이면 사용자가 늘어난 것이니 한도를 다시 본다.
-- 만들 때 12/7 주에 `network` 50%가 보였다. 시작일 이전 날짜라 12/12 이후에 다시 확인한다. 계속 보이면 그 `correction_failed`에 `is_internal`이 빠진 것이다.
+- 만들 때 12/7 주에 `network` 50%가 보였다. 네트워크를 끄고 실패를 만들 때 `is_internal` 표시 없이 보낸 테스트 값이라 무시한다. 시작일(12/12) 이후에는 빠진다.
 
 ### 2-3. referrer별 차트 — `referrer` 속성이 아직 없음
 
