@@ -132,6 +132,8 @@
     @apply bg-surface font-sans text-fg antialiased;
     word-break: keep-all;
     overflow-wrap: anywhere;
+    /* 자간 -0.4%. 버튼·입력창은 Tailwind preflight가 inherit으로 받는다. */
+    letter-spacing: -0.004em;
   }
 
   :focus-visible {
@@ -406,8 +408,9 @@
     @apply mt-1.5 size-1.5 rounded-full bg-fg;
   }
 
+  /* 오늘 날짜: 20x20 박스, 모서리 4px. 두 자리 숫자도 박스 안에 들어간다. */
   .day-today {
-    @apply inline-flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground;
+    @apply inline-flex size-5 items-center justify-center rounded-[4px] bg-primary font-medium text-primary-foreground;
   }
 
   .day[aria-pressed="true"] {

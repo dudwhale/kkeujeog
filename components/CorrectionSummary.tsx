@@ -10,7 +10,7 @@ export function CorrectionSummary({ entry }: { entry: DiaryEntry }) {
         {entry.question && (
           <section className="card-muted">
             <h2 className="label">질문</h2>
-            <p className="font-semibold tracking-[-0.01em] text-text-body" lang="en">
+            <p className="font-semibold text-text-body" lang="en">
               {entry.question}
             </p>
             <p className="hint">{entry.questionKo}</p>
