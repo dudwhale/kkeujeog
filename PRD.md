@@ -687,13 +687,13 @@ type SavedExpression = {
 
 | `localStorage` 키 | 값 |
 |---|---|
-| `kkeujeok:diaries` | `DiaryStore` |
-| `kkeujeok:saved` | `SavedExpression[]` |
-| `kkeujeok:firstVisit` | 첫 방문일 `YYYY-MM-DD` (기기 현지 날짜) |
+| `kkeujeokk:diaries` | `DiaryStore` |
+| `kkeujeokk:saved` | `SavedExpression[]` |
+| `kkeujeokk:firstVisit` | 첫 방문일 `YYYY-MM-DD` (기기 현지 날짜) |
 
 | `sessionStorage` 키 | 값 |
 |---|---|
-| `kkeujeok:draft` | 쓰던 문장, 고른 질문 번호, 고른 기분 |
+| `kkeujeokk:draft` | 쓰던 문장, 고른 질문 번호, 고른 기분 |
 
 - **모든 날짜의 `DiaryEntry`를 `localStorage`에 보관한다.** 새 일기를 써도 지난 일기를 덮어쓰거나 지우지 않는다.
 - 질문 목록이 바뀌어도 지난 일기가 그대로 보이도록 질문 문구를 함께 저장한다.
@@ -702,7 +702,7 @@ type SavedExpression = {
 - `category`가 없는 이전 일기와 저장한 표현은 `etc`로 읽는다.
 - `match`가 없는 이전 일기와 저장한 표현은, 표현이 문장에 글자 그대로 있을 때만 강조한다(대소문자 무시). 저장해 둔 이전 `highlights`는 쓰지 않는다.
 - 저장한 표현은 날짜별 항목 그대로 보관하고, 같은 표현은 화면에서만 합친다.
-- 기존 키 `kkeujeok:diary`(일기 1건)에 값이 있으면 새 구조로 한 번 옮긴다.
+- 기존 키 `kkeujeokk:diary`(일기 1건)에 값이 있으면 새 구조로 한 번 옮긴다.
 - 일부 항목이 손상돼도 나머지 일기는 읽을 수 있어야 한다.
 - 저장에 실패하면 사용자에게 안내한다.
 
@@ -735,7 +735,7 @@ type SavedExpression = {
 
 공통 속성
 - **모든 이벤트**에 `days_since_first_visit`을 담는다. 첫 방문한 날은 0이다.
-- 첫 방문일은 `localStorage`의 `kkeujeok:firstVisit`에 저장한다. 값이 없을 때만 쓰고, 덮어쓰지 않는다.
+- 첫 방문일은 `localStorage`의 `kkeujeokk:firstVisit`에 저장한다. 값이 없을 때만 쓰고, 덮어쓰지 않는다.
 - 이 속성은 `track()` 함수 안에서 붙인다.
 
 전송 방식
