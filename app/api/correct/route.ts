@@ -1,13 +1,20 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { isSubmittable, toSingleLine } from "@/lib/input";
 import { isKnownQuestion } from "@/lib/questions";
-import { correctDiary } from "@/lib/server/correct";
+import { classifyAiError, correctDiary } from "@/lib/server/correct";
 import { clientIp, consumeQuota, type QuotaResult } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
 
-type ErrorCode = "invalid_input" | "rate_limited" | "global_limit" | "server_error" | "ai_failed" | "ai_timeout";
+type ErrorCode =
+  | "invalid_input"
+  | "rate_limited"
+  | "global_limit"
+  | "server_error"
+  | "ai_failed"
+  | "ai_timeout"
+  | "billing"
+  | "overloaded";
 
 function fail(status: number, error: ErrorCode) {
   return Response.json({ error }, { status });
@@ -47,13 +54,16 @@ export async function POST(request: Request) {
   try {
     return Response.json(await correctDiary(model, input.question, input.text));
   } catch (error) {
-    // 일기 내용은 로그에 남기지 않는다. Claude API의 429도 여기서 502가 된다.
+    // 일기 내용은 로그에 남기지 않는다. Claude API의 429도 여기서 사용자의 하루 제한이 아니라 5xx가 된다.
     // JSON 파싱 오류 메시지에는 응답 일부가 담기므로 이름만 기록한다.
     const detail =
       error instanceof SyntaxError ? error.name : error instanceof Error ? error.message : "unknown";
-    console.error("Correction failed:", detail);
-    // 시간 초과는 화면에서 구분해 기록한다.
-    if (error instanceof Anthropic.APIConnectionTimeoutError) return fail(504, "ai_timeout");
+    const failure = classifyAiError(error);
+    console.error(`Correction failed (${failure}):`, detail);
+    // 원인별로 구분해 화면과 분석(correction_failed.error_type)에 쓴다.
+    if (failure === "timeout") return fail(504, "ai_timeout");
+    if (failure === "billing") return fail(503, "billing");
+    if (failure === "overloaded") return fail(503, "overloaded");
     return fail(502, "ai_failed");
   }
 }

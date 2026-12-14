@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { CATEGORIES } from "@/lib/category";
-import { MAX_TOKENS, SERVER_TIMEOUT_MS } from "@/lib/constants";
+import { MAX_TOKENS, RETRY_DELAY_MS, RETRY_MAX_ELAPSED_MS, SERVER_TIMEOUT_MS } from "@/lib/constants";
 import { normalizeCorrection } from "@/lib/correction";
 import type { Correction } from "@/lib/types";
 
@@ -39,15 +39,42 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-export async function correctDiary(
-  model: string,
-  question: string,
-  text: string,
-): Promise<Correction> {
-  // 재시도하면 15초를 넘길 수 있으므로 끈다.
-  const client = new Anthropic({ timeout: SERVER_TIMEOUT_MS, maxRetries: 0 });
+export type AiFailure = "billing" | "overloaded" | "timeout" | "failed";
 
-  const response = await client.beta.messages.create({
+/** 지출 한도·결제 문제. 재시도해도 풀리지 않는다. 문구가 아니라 상태 코드와 오류 종류로 가른다. */
+function isBilling(error: unknown): boolean {
+  if (!(error instanceof Anthropic.APIError)) return false;
+  return (
+    error.status === 402 ||
+    error.type === "billing_error" ||
+    (error.status === 429 && error.errorCode === "enforced_spend_limit_reached")
+  );
+}
+
+/** Anthropic 호출 오류를 사용자에게 보일 원인으로 나눈다. */
+export function classifyAiError(error: unknown): AiFailure {
+  if (error instanceof Anthropic.APIConnectionTimeoutError) return "timeout";
+  if (isBilling(error)) return "billing";
+  if (error instanceof Anthropic.APIError && (error.status === 429 || error.status === 529)) {
+    return "overloaded";
+  }
+  return "failed";
+}
+
+/** 잠시 뒤 다시 하면 풀릴 수 있는 오류: 분당 제한(429), 과부하(529), 5xx. 시간 초과는 제외한다. */
+function isTransient(error: unknown): boolean {
+  if (!(error instanceof Anthropic.APIError) || error instanceof Anthropic.APIConnectionTimeoutError) {
+    return false;
+  }
+  if (isBilling(error)) return false;
+  const status = error.status;
+  return status === 429 || (typeof status === "number" && status >= 500);
+}
+
+function request(model: string, question: string, text: string, timeout: number) {
+  // SDK 자동 재시도는 끈다. 15초 안에서 직접 한 번만 다시 부른다(아래).
+  const client = new Anthropic({ timeout, maxRetries: 0 });
+  return client.beta.messages.create({
     model,
     max_tokens: MAX_TOKENS,
     betas: ["server-side-fallback-2026-07-01"],
@@ -59,6 +86,24 @@ export async function correctDiary(
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: JSON.stringify({ question, diary: text }) }],
   });
+}
+
+export async function correctDiary(
+  model: string,
+  question: string,
+  text: string,
+): Promise<Correction> {
+  const startedAt = Date.now();
+  let response;
+  try {
+    response = await request(model, question, text, SERVER_TIMEOUT_MS);
+  } catch (error) {
+    const elapsed = Date.now() - startedAt;
+    // 빨리 실패한 일시 오류만 1회 다시 부른다. 두 번째 시도는 남은 시간 안에서만 한다.
+    if (!isTransient(error) || elapsed > RETRY_MAX_ELAPSED_MS) throw error;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    response = await request(model, question, text, SERVER_TIMEOUT_MS - elapsed - RETRY_DELAY_MS);
+  }
 
   if (response.stop_reason !== "end_turn") {
     throw new Error(`Unusable response: stop_reason=${response.stop_reason}`);

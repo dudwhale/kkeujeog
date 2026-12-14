@@ -5,7 +5,21 @@ import questions from "@/data/questions.json";
 import { DAILY_LIMIT } from "@/lib/constants";
 import { correctDiary } from "@/lib/server/correct";
 
-vi.mock("@/lib/server/correct", () => ({ correctDiary: vi.fn() }));
+// 오류 분류(classifyAiError)는 실제 코드를 쓰고, AI 호출만 가짜로 바꾼다.
+vi.mock("@/lib/server/correct", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/server/correct")>()),
+  correctDiary: vi.fn(),
+}));
+
+/** Anthropic이 돌려주는 오류 응답을 SDK가 만드는 것과 같은 모양으로 만든다. */
+function apiError(status: number, type: string, details?: { error_code: string }) {
+  return Anthropic.APIError.generate(
+    status,
+    { type: "error", error: { type, message: "x", ...(details ? { details } : {}) } },
+    undefined,
+    new Headers(),
+  );
+}
 
 const correction = { corrected: "Hi.", highlights: [], reasons: ["r"], expressions: [] };
 
@@ -62,6 +76,25 @@ describe("POST /api/correct", () => {
   it("AI 오류는 429가 아니라 502", async () => {
     vi.mocked(correctDiary).mockRejectedValue(new Error("429 from upstream"));
     expect((await post(valid, "4.4.4.4")).status).toBe(502);
+  });
+
+  it.each([
+    ["지출 한도(402)", apiError(402, "billing_error"), "billing"],
+    ["지출 한도(429)", apiError(429, "rate_limit_error", { error_code: "enforced_spend_limit_reached" }), "billing"],
+    ["분당 제한(429)", apiError(429, "rate_limit_error"), "overloaded"],
+    ["과부하(529)", apiError(529, "overloaded_error"), "overloaded"],
+  ])("AI 오류 %s는 사용자 제한이 아닌 503 %s", async (_name, error, code) => {
+    vi.mocked(correctDiary).mockRejectedValue(error);
+    const response = await post(valid, "8.8.8.8");
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: code });
+  });
+
+  it("그 밖의 AI 오류(500)는 502 ai_failed", async () => {
+    vi.mocked(correctDiary).mockRejectedValue(apiError(500, "api_error"));
+    const response = await post(valid, "9.9.9.9");
+    expect(response.status).toBe(502);
+    expect(await response.json()).toEqual({ error: "ai_failed" });
   });
 
   it("AI 시간 초과는 504", async () => {

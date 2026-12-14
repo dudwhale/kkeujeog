@@ -71,7 +71,10 @@ export async function consumeQuota(ip: string, now = new Date()): Promise<QuotaR
   if (perIp > DAILY_LIMIT) return "ip_limit";
 
   const total = await increment(`kkeujeokk:rate:${day}:global`, store);
-  return total <= globalDailyLimit() ? "allowed" : "global_limit";
+  const limit = globalDailyLimit();
+  // 그날 처음 막힐 때 한 번만 남긴다. 한도 숫자는 비밀이 아니다.
+  if (total === limit + 1) console.warn(`Global daily limit reached: ${limit} (${day})`);
+  return total <= limit ? "allowed" : "global_limit";
 }
 
 /** 호출 1회를 세고, 허용되면 true. */

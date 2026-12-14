@@ -89,8 +89,9 @@ MCP로 리텐션 차트의 표시 일수를 줄이는 설정을 찾지 못했다
 - 종류: 세그먼테이션, 공식, 막대, 주별
 - 이벤트: A `correction_failed`(그룹 `error_type`), B `entry_submitted`. 둘 다 `is_internal` is not `true`
 - 공식: `TOTALS(A)/TOTALS(B)*100`, 세그먼트 이름 `실사용자`, 기간 2026-12-12부터
-- `error_type` 값은 `timeout`, `network`, `server`, `rate_limited`, `global_limit`, `invalid_input`이다.
-- `rate_limited`는 IP별 하루 20회 제한, `global_limit`은 서비스 전체 하루 300회 제한이다. `global_limit`이 보이면 사용자가 늘어난 것이니 한도를 다시 본다.
+- `error_type` 값은 `timeout`, `network`, `server`, `rate_limited`, `global_limit`, `billing`, `overloaded`, `invalid_input`이다. 차트가 `error_type`으로 묶으므로 새 값(`billing`, `overloaded`)은 설정을 바꾸지 않아도 막대에 나타난다.
+- `rate_limited`는 IP별 하루 50회 제한(12/14 전에는 20회), `global_limit`은 서비스 전체 하루 300회 제한이다. `global_limit`이 보이면 사용자가 늘어난 것이니 한도를 다시 본다.
+- `billing`은 Anthropic 지출 한도·결제 문제다. 보이면 바로 Anthropic Console의 한도와 잔액을 본다. `overloaded`는 Anthropic 과부하·분당 제한으로, 서버가 1회 재시도한 뒤에도 실패한 경우만 잡힌다.
 - 만들 때 12/7 주에 `network` 50%가 보였다. 네트워크를 끄고 실패를 만들 때 `is_internal` 표시 없이 보낸 테스트 값이라 무시한다. 시작일(12/12) 이후에는 빠진다.
 
 ### 2-3. referrer별 차트 — `referrer` 속성이 아직 없음

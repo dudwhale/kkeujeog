@@ -76,7 +76,7 @@
 | `input_started` | 입력창에 처음 한글·영문자가 들어올 때(페이지 로드당 1회) | `input_lang`(`ko`/`en`) | `DiaryForm` | 퍼널 3단계 |
 | `entry_submitted` | 제출 버튼을 누를 때 | `input_lang`(`ko`/`en`/`mixed`, 없으면 생략), `char_count`, `char_count_bucket`(`1_20`/`21_50`/`51_100`/`101_plus`), `mood`(1~5, 제출한 일기의 기분), `time_to_submit`(초, `input_started`가 없으면 생략) | `DiaryForm` | 퍼널 4단계 |
 | `correction_viewed` | 방금 제출한 첨삭 결과(1단계)가 보일 때(첨삭 1건당 1회) | `highlight_count`, `latency_ms`(첨삭 요청부터 응답까지, 밀리초) | `WriteScreen` | **메인 지표 "첫 일기 완성률", D1·D3 재작성률**, 퍼널 5단계 |
-| `correction_failed` | 첨삭 실패 안내가 보일 때 | `error_type`(`timeout`/`network`/`server`/`rate_limited`/`global_limit`/`invalid_input`), `latency_ms`(요청부터 실패까지, 밀리초) | `DiaryForm` | 실패율·실패 원인(AI 품질) |
+| `correction_failed` | 첨삭 실패 안내가 보일 때 | `error_type`(`timeout`/`network`/`server`/`rate_limited`/`global_limit`/`billing`/`overloaded`/`invalid_input`), `latency_ms`(요청부터 실패까지, 밀리초) | `DiaryForm` | 실패율·실패 원인(AI 품질) |
 | `correction_rated` | 👍/👎를 누를 때마다(해제 포함) | `rating`(`up`/`down`/`none`) | `RatingButtons` | — |
 | `expressions_viewed` | 2단계(핵심 표현)가 보일 때(첨삭 1건당 1회) | — | `WriteScreen` | 퍼널 6단계 |
 | `expressions_skipped` | 2단계에서 "건너뛰기"를 누를 때(저장한 표현이 있어 "다음"이면 안 보냄) | — | `ExpressionPicker` | 퍼널 이탈 구분 |
@@ -114,7 +114,7 @@
 | D3 재작성률 | 같은 방식. 정확히 3일차, **D3 퍼널**(2단계 `= 3`, 전환 기간 4일). D1과 D3를 한 퍼널 단계로 묶지 않는다 |
 | 첨삭 응답 시간 | `correction_viewed.latency_ms`의 p50, p90 |
 | 첨삭 실패율 | `correction_failed` ÷ `entry_submitted`(이벤트 수) |
-| 실패 원인 | `correction_failed.error_type`별 비율(`rate_limited`는 IP당, `global_limit`은 서비스 전체) |
+| 실패 원인 | `correction_failed.error_type`별 비율(`rate_limited`는 IP당, `global_limit`은 서비스 전체, `billing`은 AI 지출 한도·결제, `overloaded`는 AI 과부하·분당 제한으로 서버가 1회 재시도한 뒤에도 실패한 경우) |
 | 기분 분포 | `entry_submitted.mood` |
 | 입력 길이 구간 | `entry_submitted.char_count_bucket` |
 | 퍼널 | `landing_viewed` → `question_viewed` → `input_started` → `entry_submitted` → `correction_viewed` → `expressions_viewed` → `expression_saved` |

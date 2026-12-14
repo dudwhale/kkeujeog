@@ -156,6 +156,18 @@ describe("첨삭 요청 실패 구분", () => {
     expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType });
   });
 
+  it("503은 응답의 error 값으로 지출 한도·과부하를 구분하고, 그 밖의 503은 server다", async () => {
+    const reply = (body: string) => async () => new Response(body, { status: 503 });
+    vi.stubGlobal("fetch", reply('{"error":"billing"}'));
+    expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType: "billing" });
+    vi.stubGlobal("fetch", reply('{"error":"overloaded"}'));
+    expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType: "overloaded" });
+    vi.stubGlobal("fetch", reply('{"error":"server_error"}'));
+    expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType: "server" });
+    vi.stubGlobal("fetch", reply("not json"));
+    expect(await requestCorrection("q", "t")).toEqual({ ok: false, errorType: "server" });
+  });
+
   it("429는 응답의 error 값으로 서비스 전체 제한을 구분한다", async () => {
     const reply = (body: string) => async () => new Response(body, { status: 429 });
     vi.stubGlobal("fetch", reply('{"error":"global_limit"}'));

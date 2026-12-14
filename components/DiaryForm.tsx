@@ -17,9 +17,16 @@ import { QuestionCards } from "./QuestionCards";
 
 const RETRY_MESSAGE = "첨삭하지 못했어요. 쓴 문장은 그대로 있으니 다시 시도해 주세요.";
 
+// 다시 시도해도 소용없는 실패. 안내만 보이고 제출 버튼은 숨긴다.
+const NO_RETRY: ErrorType[] = ["rate_limited", "global_limit", "billing"];
+
 const FAILURE_MESSAGES: Record<ErrorType, string> = {
-  rate_limited: "오늘은 여기까지 쓸 수 있어요",
-  global_limit: "오늘은 여기까지 쓸 수 있어요",
+  global_limit:
+    "오늘 준비한 첨삭이 모두 소진됐어요. 쓴 문장은 그대로 남아 있으니 내일(한국 시간 자정 이후) 다시 와주세요.",
+  rate_limited:
+    "이 네트워크에서 오늘 쓸 수 있는 첨삭을 모두 썼어요. 같은 와이파이를 함께 쓰는 사람이 많으면 이럴 수 있어요. 내일 다시 와주세요.",
+  billing: "지금은 첨삭이 잠시 멈췄어요. 쓴 문장은 그대로 남아 있으니 나중에 다시 와주세요.",
+  overloaded: "지금 첨삭 요청이 몰려 있어요. 잠시 뒤 다시 시도해 주세요.",
   invalid_input: "1자에서 200자 사이로 적어 주세요. 문제가 계속되면 새로고침해 주세요.",
   timeout: RETRY_MESSAGE,
   network: RETRY_MESSAGE,
@@ -62,9 +69,9 @@ export function DiaryForm({ today, onComplete }: Props) {
   const questions = getDailyQuestions(today);
   const question = questions.find((item) => item.id === selectedId);
   // 날짜가 바뀌면 하루 제한 안내는 사라진다.
-  const isLimit = failure?.type === "rate_limited" || failure?.type === "global_limit";
+  const isLimit = failure !== null && NO_RETRY.includes(failure.type);
   const errorType = failure && (!isLimit || failure.date === today) ? failure.type : null;
-  const limited = errorType === "rate_limited" || errorType === "global_limit";
+  const limited = errorType !== null && NO_RETRY.includes(errorType);
   // 질문과 기분은 꼭 골라야 한다.
   const submittable = question !== undefined && mood !== null && isSubmittable(text);
 

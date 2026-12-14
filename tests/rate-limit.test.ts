@@ -65,6 +65,20 @@ describe("consumeQuota (어느 제한에 걸렸는지)", () => {
   });
 });
 
+describe("전체 상한 도달 로그", () => {
+  it("그날 처음 막힐 때 한 번만 한도 숫자를 남긴다", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubEnv("DAILY_GLOBAL_LIMIT", "2");
+    const day = nextDay();
+    for (const ip of ["17.0.0.1", "17.0.0.2", "17.0.0.3", "17.0.0.4", "17.0.0.5"]) {
+      await consumeQuota(ip, day);
+    }
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain("2");
+    warn.mockRestore();
+  });
+});
+
 describe("consumeDailyQuota (메모리 카운터)", () => {
   it("서비스 전체 상한까지 허용하고 그다음부터 막는다", async () => {
     vi.stubEnv("DAILY_GLOBAL_LIMIT", "3");
@@ -95,7 +109,7 @@ describe("consumeDailyQuota (메모리 카운터)", () => {
   it("값이 올바르지 않으면 기본 상한(300)을 쓴다", async () => {
     vi.stubEnv("DAILY_GLOBAL_LIMIT", "abc");
     const day = nextDay();
-    // IP당 20회라서 IP를 바꿔 가며 300회를 채운다.
+    // IP당 한도가 있으므로 IP를 바꿔 가며 300회를 채운다.
     for (let i = 0; i < DEFAULT_DAILY_GLOBAL_LIMIT; i += 1) {
       expect(await consumeDailyQuota(`12.0.${Math.floor(i / 10)}.${i % 10}`, day)).toBe(true);
     }
