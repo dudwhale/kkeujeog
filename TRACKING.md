@@ -110,8 +110,8 @@
 | 지표 | 계산 |
 |---|---|
 | 첫 일기 완성률 (메인) | `days_since_first_visit = 0`인 사용자 중 `correction_viewed`가 있는 수 ÷ `landing_viewed`가 있는 수 |
-| D1 재작성률 | 첫 방문일에 `correction_viewed`가 있는 사용자 중 `days_since_first_visit = 1`에 다시 있는 비율. **리텐션 차트**(시작: `correction_viewed` 중 `days_since_first_visit = 0`, 재방문: `correction_viewed`, 정확히 1일차)로 보고, **D1 퍼널**(1단계 `days_since_first_visit = 0`, 2단계 `= 1`, 전환 기간 2일)로 검증 |
-| D3 재작성률 | 같은 방식. 정확히 3일차, **D3 퍼널**(2단계 `= 3`, 전환 기간 4일). D1과 D3를 한 퍼널 단계로 묶지 않는다 |
+| D1 재작성률 | 첫 방문일에 `correction_viewed`가 있는 사용자 중 `days_since_first_visit = 1`에 다시 있는 비율. **날짜 기준 퍼널**(1단계 `days_since_first_visit = 0`, 2단계 `= 1`, 전환 기간 2일)이 공식 값. 리텐션 차트는 24시간 단위로 세어 참고용 |
+| D3 재작성률 | 같은 방식. **D3 퍼널**(2단계 `= 3`, 전환 기간 4일). D1과 D3를 한 퍼널 단계로 묶지 않는다 |
 | 첨삭 응답 시간 | `correction_viewed.latency_ms`의 p50, p90 |
 | 첨삭 실패율 | `correction_failed` ÷ `entry_submitted`(이벤트 수) |
 | 실패 원인 | `correction_failed.error_type`별 비율(`rate_limited`는 IP당, `global_limit`은 서비스 전체, `billing`은 AI 지출 한도·결제, `overloaded`는 AI 과부하·분당 제한으로 서버가 1회 재시도한 뒤에도 실패한 경우) |
@@ -129,7 +129,7 @@
 ## 7. 확인하는 방법
 
 - **콘솔(로컬)**: `npm run dev`로 열고 브라우저 개발자 도구 Console에서 `[event]`로 시작하는 줄을 봅니다.
-- **시간대**: Amplitude 프로젝트 설정에서 시간대를 `Asia/Seoul`로 맞춥니다. 앱의 `days_since_first_visit`이 한국 시간 날짜이기 때문에, 이 설정이 달라지면 리텐션 차트의 N일차와 어긋납니다.
+- **시간대**: Amplitude 프로젝트 설정에서 시간대를 `Asia/Seoul`로 맞춥니다. 앱의 `days_since_first_visit`이 한국 시간 날짜이기 때문에, 이 설정이 달라지면 Amplitude 화면의 날짜와 어긋납니다.
 - **Amplitude(프로덕션)**: 키를 설정하고 다시 배포한 뒤, `?internal=1`로 접속해 쓰면 `is_internal = true`로 들어옵니다. Amplitude의 사용자 활동(User Lookup)이나 실시간 보기에서 이벤트 이름과 속성이 위 표와 같은지 봅니다.
 - **표와 코드가 맞는지**: `npm test`의 `tests/events.test.ts`가 PRD 6.7, `Events` 타입, 화면 코드, 이 문서의 이벤트 이름이 서로 같은지 확인합니다.
 
