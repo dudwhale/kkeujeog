@@ -913,7 +913,7 @@ type SavedExpression = {
 - `is_internal`(참/거짓): 내부 트래픽 표시다. 주소에 `?internal=1`로 접속하면 `localStorage`의 `kkeujeokk:internal`에 `true`를 저장하고, 이후 그 기기의 모든 이벤트는 `is_internal: true`다. `?internal=0`으로 접속하면 지운다. 표시가 없으면 `false`다. 내부 트래픽도 Amplitude로 보내고, 분석할 때 `is_internal = false`로 거른다.
 - `app_version`: 이벤트를 보낸 배포의 버전(`v1`, `v2`, …). `lib/constants.ts`의 `APP_VERSION` 상수 하나로 관리하고, 2차 개선을 배포할 때 `v2`로 바꾼다.
 - `first_version`: 첫 방문 때의 버전. `localStorage`의 `kkeujeokk:firstVersion`에 저장하고 덮어쓰지 않는다. 저장한 값이 없는데 첫 방문일 기록(`kkeujeokk:firstVisit`)이 있으면 기존 사용자라 `v1`이다. 저장소를 쓸 수 없으면 지금 버전을 담는다.
-  - 두 속성은 2026-12-16 배포부터 붙는다. 그 전의 이벤트에는 없어 Amplitude에서 `(none)`으로 보이며 `v1`로 본다.
+  - 두 속성은 2026-12-16 배포부터 붙는다. 그 전의 이벤트에는 없지만 Amplitude의 값 매핑(`(none)` → `v1`, 2026-12-16 적용)으로 `v1`로 보인다. 원본 데이터는 바뀌지 않는다.
 - `referrer`(유입 경로 도메인): 첫 방문 때 `document.referrer`의 **도메인만** 담는다(`https://www.google.com/search?q=...` → `google.com`). 소문자로 바꾸고 앞의 `www.`는 뗀다. 주소 경로와 검색어는 담지 않는다. 직접 접속했거나 우리 사이트 안에서 온 것이면 속성을 붙이지 않는다.
 - `utm_source`(있으면): 첫 방문 주소의 `?utm_source=` 값. 소문자로 바꾸고, 영문 소문자·숫자·`_`·`.`·`-` 64자 이내가 아니면 버린다. 주소에 없으면 속성을 붙이지 않는다.
 - 유입 경로 저장: 첫 방문 때의 값을 `localStorage`의 `kkeujeokk:source`에 `{ referrer?, utm_source? }`로 저장하고, 이후 모든 이벤트에 같은 값을 붙인다. 값이 없는 첫 방문도 "없음"으로 저장하므로 나중 방문의 출처로 덮어쓰지 않는다. 저장된 값이 깨져 있으면 이번 방문의 값으로 다시 저장한다. 이 두 속성은 도메인·이름표라 일반 속성 필터(아래 규칙) 대신 위 규칙으로 따로 거른다.
