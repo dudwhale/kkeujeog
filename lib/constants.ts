@@ -1,3 +1,9 @@
+/**
+ * 지금 배포의 버전. 모든 이벤트의 `app_version`이 되고, 처음 온 사용자의 `first_version`이 된다.
+ * 2차 개선을 배포할 때 이 값만 "v2"로 바꾼다. 영문 소문자·숫자·밑줄만 쓴다.
+ */
+export const APP_VERSION: string = "v1";
+
 export const MAX_INPUT_LENGTH = 200;
 export const MAX_REASONS = 3;
 export const MAX_EXPRESSIONS = 3;

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { APP_VERSION } from "@/lib/constants";
 
 const init = vi.fn();
 const sdkTrack = vi.fn();
@@ -48,6 +49,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const versions = { app_version: APP_VERSION, first_version: APP_VERSION };
 const load = () => import("@/lib/track");
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -151,10 +153,10 @@ describe("전송 대상", () => {
     expect(init).toHaveBeenCalledTimes(1); // 처음 한 번만 초기화
     expect(init).toHaveBeenCalledWith("test-key", undefined, amplitudeOptions()); // 사용자 ID 없이 기기 ID만
     expect(sdkTrack.mock.calls).toEqual([
-      ["mood_selected", { mood: 4, days_since_first_visit: 0, is_internal: false }],
+      ["mood_selected", { mood: 4, ...versions, days_since_first_visit: 0, is_internal: false }],
       [
         "entry_submitted",
-        { char_count: 12, char_count_bucket: "1_20", mood: 4, days_since_first_visit: 0, is_internal: false },
+        { char_count: 12, char_count_bucket: "1_20", mood: 4, ...versions, days_since_first_visit: 0, is_internal: false },
       ],
     ]);
   });
@@ -165,7 +167,7 @@ describe("전송 대상", () => {
     const { track } = await load();
     track("saved_filter_used", { category: "오늘 김치찌개를 먹었다" as never });
     await flush();
-    expect(sdkTrack).toHaveBeenCalledWith("saved_filter_used", { days_since_first_visit: 0, is_internal: false });
+    expect(sdkTrack).toHaveBeenCalledWith("saved_filter_used", { ...versions, days_since_first_visit: 0, is_internal: false });
   });
 });
 
@@ -229,7 +231,7 @@ describe("유입 경로(referrer, utm_source)", () => {
     const { track, SOURCE_KEY } = await sent();
     track("calendar_viewed");
     await flush();
-    expect(sdkTrack.mock.calls[0][1]).toEqual({ days_since_first_visit: 0, is_internal: false });
+    expect(sdkTrack.mock.calls[0][1]).toEqual({ ...versions, days_since_first_visit: 0, is_internal: false });
     expect(data.get(SOURCE_KEY)).toBe("{}");
   });
 
@@ -300,6 +302,61 @@ describe("유입 경로(referrer, utm_source)", () => {
     await flush();
     expect(sdkTrack.mock.calls[0][1].referrer).toBe("t.co");
     expect(data.get(SOURCE_KEY)).toBe('{"referrer":"t.co"}');
+  });
+});
+
+describe("앱 버전(app_version, first_version)", () => {
+  /** version을 배포한 상태로 불러온다. */
+  const deploy = async (version: string) => {
+    vi.stubEnv("NEXT_PUBLIC_AMPLITUDE_API_KEY", "test-key");
+    vi.stubEnv("NODE_ENV", "production");
+    vi.resetModules();
+    vi.doMock("@/lib/constants", () => ({ APP_VERSION: version }));
+    return load();
+  };
+  const sentVersions = () =>
+    sdkTrack.mock.calls.map((call) => [call[1].app_version, call[1].first_version]);
+
+  afterEach(() => void vi.doUnmock("@/lib/constants"));
+
+  it("APP_VERSION은 v1, v2 꼴이다(속성 필터를 통과하는 이름표)", () => {
+    expect(APP_VERSION).toMatch(/^v[0-9]+$/);
+  });
+
+  it("처음 온 사용자는 그때의 버전을 first_version으로 저장하고, 다음 배포에서도 유지한다", async () => {
+    const first = await deploy("v2");
+    first.track("landing_viewed");
+    await flush();
+    expect(data.get(first.FIRST_VERSION_KEY)).toBe("v2");
+
+    const next = await deploy("v3");
+    next.track("calendar_viewed");
+    await flush();
+    expect(sentVersions()).toEqual([["v2", "v2"], ["v3", "v2"]]);
+  });
+
+  it("버전을 저장하기 전에 방문한 기존 사용자는 first_version이 v1이다", async () => {
+    const { track, FIRST_VISIT_KEY, FIRST_VERSION_KEY } = await deploy("v2");
+    data.set(FIRST_VISIT_KEY, "2026-12-12");
+    track("calendar_viewed");
+    track("saved_list_viewed");
+    await flush();
+    expect(sentVersions()).toEqual([["v2", "v1"], ["v2", "v1"]]);
+    expect(data.get(FIRST_VERSION_KEY)).toBe("v1");
+  });
+
+  it("저장소를 쓸 수 없으면 지금 버전을 붙인다", async () => {
+    const { track } = await deploy("v2");
+    vi.stubGlobal("window", {
+      localStorage: {
+        getItem: () => {
+          throw new Error("blocked");
+        },
+      },
+    });
+    track("calendar_viewed");
+    await flush();
+    expect(sentVersions()).toEqual([["v2", "v2"]]);
   });
 });
 

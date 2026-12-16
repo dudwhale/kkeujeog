@@ -25,8 +25,12 @@
 |---|---|---|
 | `days_since_first_visit` | 0, 1, 2, … | 첫 방문한 날이 0. 첫 방문일은 `localStorage`의 `kkeujeokk:firstVisit`. **날짜는 한국 시간(KST) 기준**이라 한국 시간 자정에 하루가 바뀌고, 기기 시간대와 상관없다 |
 | `is_internal` | `true` / `false` | 내부 트래픽 표시. 아래 3번 |
+| `app_version` | `v1`, `v2`, … | 이벤트를 보낸 배포의 버전. `lib/constants.ts`의 `APP_VERSION` 하나로 관리한다. 2차 개선을 배포할 때 `v2`로 바꾼다 |
+| `first_version` | `v1`, `v2`, … | 첫 방문 때의 버전. `localStorage`의 `kkeujeokk:firstVersion`에 저장하고 덮어쓰지 않는다. 버전을 저장하기 전에 이미 방문 기록(`kkeujeokk:firstVisit`)이 있던 사용자는 `v1` |
 | `referrer` | 도메인(예: `google.com`) | 첫 방문 때의 유입 경로. 직접 접속이면 없음. 아래 3-1 |
 | `utm_source` | 이름표(예: `instagram`) | 첫 방문 주소의 `?utm_source=` 값. 없으면 없음. 아래 3-1 |
+
+- 두 버전 속성은 2026-12-16 배포부터 붙습니다. **그 전의 이벤트에는 없어** Amplitude에서 `(none)`으로 보이고, 1차(v1)로 봅니다. 비교 방법은 `DASHBOARD.md` 6번.
 
 ## 3. 내부 트래픽(is_internal)
 

@@ -1,6 +1,7 @@
 import type { TabId } from "@/components/navigation";
 import type { ErrorType } from "./api-client";
 import type { Category } from "./category";
+import { APP_VERSION } from "./constants";
 import { dayNumber, toKstDateKey } from "./date";
 import type { CharBucket } from "./input";
 import type { InputLang } from "./input-lang";
@@ -13,6 +14,10 @@ export const FIRST_VISIT_KEY = "kkeujeokk:firstVisit";
 export const INTERNAL_KEY = "kkeujeokk:internal";
 /** 첫 방문 때의 유입 경로(referrer, utm_source). 한 번 저장하면 덮어쓰지 않는다. */
 export const SOURCE_KEY = "kkeujeokk:source";
+/** 첫 방문 때의 앱 버전(first_version). 한 번 저장하면 덮어쓰지 않는다. */
+export const FIRST_VERSION_KEY = "kkeujeokk:firstVersion";
+/** 버전을 저장하기 전에 이미 방문한 사용자의 first_version. APP_VERSION이 올라가도 바꾸지 않는다. */
+const PRE_VERSIONING = "v1";
 
 export type PreviewLocation = "done" | "today_view";
 
@@ -77,6 +82,22 @@ function daysSinceFirstVisit(): number {
     return Math.max(0, dayNumber(today) - dayNumber(first));
   } catch {
     return 0;
+  }
+}
+
+/**
+ * 첫 방문 때의 버전. 저장한 값이 없는데 첫 방문일 기록이 있으면 기존 사용자라 v1이다.
+ * 첫 방문일을 쓰는 `daysSinceFirstVisit()`보다 **먼저** 불러야 새 사용자와 구분된다. 저장소를 쓸 수 없으면 지금 버전
+ */
+function firstVersion(): string {
+  try {
+    const stored = window.localStorage.getItem(FIRST_VERSION_KEY);
+    if (stored && LABEL.test(stored)) return stored;
+    const version = window.localStorage.getItem(FIRST_VISIT_KEY) ? PRE_VERSIONING : APP_VERSION;
+    window.localStorage.setItem(FIRST_VERSION_KEY, version);
+    return version;
+  } catch {
+    return APP_VERSION;
   }
 }
 
@@ -248,6 +269,8 @@ export function track<Name extends keyof Events>(name: Name, ...[properties]: Ar
     ...sanitizeProperties(properties),
     ...(referrer ? { referrer } : {}),
     ...(utm_source ? { utm_source } : {}),
+    app_version: APP_VERSION,
+    first_version: firstVersion(), // 첫 방문일을 쓰기 전에 읽는다.
     days_since_first_visit: daysSinceFirstVisit(),
     is_internal: isInternal(),
   };
